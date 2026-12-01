@@ -39,8 +39,8 @@
   it, it locked the whole corner) and holding the bay truck until the stretch was quiet (it cost truck runs, and a
   charging-lot car pulling out ahead of it still set the loop off).
 - And don't let a car caught between the two wait on the semi: if a vehicle has got onto the avenue ahead of such a
-  semi, between the zebra and the junction, the semi hands back the junction (any zone of its group past that vehicle
-  that it can still stop short of) and takes it again only once the vehicle is past (`reserveZones` in `legs.ts`).
+  semi, between the zebra and the junction, the semi hands back the junction (if it lies past that vehicle and the semi
+  can still stop short of it), stops short of it (of the first zone it still needs, not the group's start), and takes it again only once the vehicle is past (`reserveZones` in `legs.ts`).
   Otherwise the car waits for the junction the semi holds and the semi waits behind the car (check:sim, with the
   launch site's timing).
 - Don't let a semi stand in a junction waiting for a zone past it: the yard's semis leaving south take the junction
@@ -132,7 +132,8 @@
   street (`spawner` with fewer cars). No one walks the east road's pavements or the bend.
   The staff car park's cars come and go by a Loop tunnel west of the service road's south end (`loopTunnel.ts`): they
   spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them), and
-  the service road stops at the tunnel road. The test track's cars (`testTrack.ts`) are scripted, not traffic.
+  the service road stops at the tunnel road. The test track's cars (`testTrack.ts`) are scripted, not traffic. The diner's people (`diner.ts`) sit or stand where
+  they are built; its two robots walk the terrace's aisle, outside the drum's boxes.
 
 ## People
 

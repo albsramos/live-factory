@@ -125,12 +125,12 @@ export function reserveZones(v: Vehicle, leg: LegState, dStop: number): number {
       }
       // on a leg whose group spans a long stretch (groupGap: the yard's semis leaving south take the zebra and the
       // junction 30 m on together), a vehicle that has got in ahead, between the two, waits for the junction the
-      // semi holds while the semi waits behind it (check:sim once found that gridlock): hand back what lies past
-      // the vehicle ahead and that the semi can still stop short of, for it to go through first
+      // semi holds while the semi waits behind it (check:sim once found that gridlock): hand back the junction, if
+      // it lies past the vehicle ahead and the semi can still stop short of it, for that vehicle to go through first
       if (leg.groupGap && v.lastGap < Math.max(...g.map((q) => q.sOut)) - front) {
         const brake = (v.v * v.v) / (2 * DEC) + 0.4;
         for (const q of g) {
-          if (!q.held || q.done || q.sIn - front <= Math.max(brake, v.lastGap)) continue;
+          if (q.zone.compat !== junction || !q.held || q.done || q.sIn - front <= Math.max(brake, v.lastGap)) continue;
           q.zone.leave(v);
           q.held = false;
           v.held.delete(q.zone);
@@ -142,13 +142,18 @@ export function reserveZones(v: Vehicle, leg: LegState, dStop: number): number {
     // only the front vehicle of a queue reserves what lies ahead; one stuck behind another waits its turn
     if (v.lastGap < sIn - front - 0.5) break;
     // having handed back part of a long group (below), it takes it again only once the vehicle ahead is past it
-    if (leg.groupGap && g.some((q) => q.held) && v.lastGap < Math.max(...g.map((q) => q.sOut)) - front) break;
+    if (leg.groupGap && g.some((q) => q.held) && v.lastGap < Math.max(...g.map((q) => q.sOut)) - front) {
+      dStop = Math.min(dStop, Math.min(...g.filter((q) => !q.held && !q.done).map((q) => q.sIn)) - front - 0.4);
+      break;
+    }
     // don't block the junction: a car goes in only when there's room for all of it past the far side, or a queue
     // backing up through it can lock it against the movement that would clear that queue (a semi pulling out)
     let ok = !boxed || roomPast(v, leg, g);
     if (ok) for (const q of g) if (!q.held && !q.done && !q.zone.ask(v, q.key)) ok = false;
     if (!ok) {
-      dStop = Math.min(dStop, sIn - front - 0.4);
+      // (on a long group that has handed part of itself back, stop short of the first zone it still needs)
+      const first = leg.groupGap ? Math.min(...g.filter((q) => !q.held && !q.done).map((q) => q.sIn)) : sIn;
+      dStop = Math.min(dStop, first - front - 0.4);
       break;
     }
     for (const q of g) {
