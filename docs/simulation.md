@@ -134,8 +134,7 @@
   spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them, once
   all of a car is deep enough in that the mouth's sides and top hide it; until then `Traffic.wrap` draws it clipped to
   the portal), and the service road stops at the tunnel road. The test track's roadsters (`trackCars.ts`) are
-  scripted, not traffic, and keep to the track, flipping in the air over its east straight; its spectators sit still,
-  each on its own tier of the grandstand. The Megapack farm (`megapackFarm.ts`) is fenced between the factory road's
+  scripted, not traffic, and keep to the track, flipping in the air over its east straight. The Megapack farm (`megapackFarm.ts`) is fenced between the factory road's
   and the avenue's pavements (x 53.5 and 66.5), which keep their walkers; its one robot walks the service aisle (x 60),
   clear of the cabinets either side. The diner's people (`diner.ts`) sit or stand where
   they are built; its two robots walk the terrace's aisle, outside the drum's boxes. Its small car park's cars stay (no
