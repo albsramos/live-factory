@@ -1,6 +1,8 @@
 // The lake at the north end of the staff park, between the pergola and the east road, just south of the north
 // belt's trees: an irregular shoreline with a thin pale edge, and rocks along the shore and a few out in the water.
-// The path round it (staffPark.ts) comes up to its south shore and goes round its east side to the belt's path.
+// The path round it (staffPark.ts) comes up to its south shore and goes round its east side to the belt's path. With
+// the launch site, which has that land, the same lake lies moved (PARK_LAKE) in the middle of the park south of the
+// street, inside its garden walk (southLawn.ts).
 
 import type { Env } from '../activities/activity';
 import { C, rr } from '../core';
@@ -13,6 +15,21 @@ export const LAKE = [
   104.5, -30, 106, -35.5, 110, -38.5, 116, -38.8, 121, -37.8, 126, -37.6, 131, -35, 134.8, -30, 135.5, -25.5,
   131.5, -23.3, 126, -22.8, 121.5, -23.4, 116.5, -25.5, 110, -26.2, 106, -27.5,
 ];
+
+/** where the lake lies with the launch site: moved by this much, into the park south of the street */
+export const PARK_LAKE = { dx: -18.5, dy: 108.3 };
+
+/** Whether (x, y) is on the lake moved by (dx, dy), or within `m` of its shore. */
+export function nearLake(x: number, y: number, m: number, dx = 0, dy = 0) {
+  let inside = false, d = Infinity;
+  for (let i = 0, j = LAKE.length - 2; i < LAKE.length; j = i, i += 2) {
+    const ax = LAKE[j] + dx, ay = LAKE[j + 1] + dy, bx = LAKE[i] + dx, by = LAKE[i + 1] + dy;
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+    const ex = bx - ax, ey = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
+    d = Math.min(d, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+  }
+  return inside || d < m;
+}
 
 /** rocks: x, y, size (radius, m) */
 const ROCKS = [
@@ -61,9 +78,12 @@ function rock(r: R, x: number, y: number, size: number, shape: number[], m: { to
   ctx.fill();
 }
 
-export function buildLake(env: Env) {
+/** The lake, its shore's rocks and its water, where it is or moved by (dx, dy). */
+export function buildLake(env: Env, dx = 0, dy = 0) {
   const { pal, statics: S, rng } = env;
-  for (const [x, y, size] of ROCKS) {
+  const shore = LAKE.map((v, i) => v + (i % 2 ? dy : dx));
+  for (const [rx, ry, size] of ROCKS) {
+    const x = rx + dx, y = ry + dy;
     const shape = Array.from({ length: 7 }, () => rr(rng, 0.75, 1.15));
     S.push(new FnItem(x - size, y - size, 0, x + size, y + size, size * 0.75, (r) => rock(r, x, y, size, shape, pal.rock)).still());
   }
@@ -73,7 +93,7 @@ export function buildLake(env: Env) {
     ctx.lineWidth = 0.35;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    groundPoly(ctx, LAKE);
+    groundPoly(ctx, shore);
     ctx.fill();
     ctx.stroke();
   };

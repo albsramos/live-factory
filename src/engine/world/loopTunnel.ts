@@ -114,7 +114,8 @@ export function buildLoopTunnel(pal: Palette, statics: Static[]) {
     // the tunnel road from the service road to the mouth, its floor darkening as the ramp goes down
     ctx.fillStyle = pal.road;
     ctx.beginPath();
-    groundRect(ctx, ramp, y0, LOOP.road, y1);
+    // (on a little past the service road's kerb: the lawn's soft edge reaches over it, and left a seam of green)
+    groundRect(ctx, ramp, y0, LOOP.road + 0.8, y1);
     ctx.fill();
     const steps = 6;
     for (let k = 0; k < steps; k++) {
