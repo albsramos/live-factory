@@ -116,9 +116,9 @@ any other React setup.
   a new second stage and fairing, and the whole rocket rolls back out and is swung upright for the next launch.
   A ring road and fence loop round the pads, and four lattice lightning towers stand over them, their red beacons
   blinking at night. Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in
-  and runs up the sand. At the edges of wide views, a roadster test track in the west field, a long loop
+  and runs up the sand. At the edges of wide views, a roadster test track in the west field where the factory tries its roadsters out, a long loop
   whose ends run off the view, where roadsters lift on their thrusters and roll, corkscrew or spin through the air
-  over a flip zone in front of a grandstand; a Loop tunnel that the staff car park's cars slide into and out of; a
+  over a flip zone; a Loop tunnel that the staff car park's cars slide into and out of; a
   Megapack farm with its substation on the strip south of the construction site; and by the factory road a mini Tesla Diner, all glass
   at street level with people inside, under brushed steel, its canopy lit white underneath and ringed with red neon, a glowing crown on top, and a terrace where staff sit under parasols and Optimus serve, with a small car park beside it.
   Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
