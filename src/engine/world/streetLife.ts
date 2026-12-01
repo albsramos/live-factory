@@ -13,8 +13,9 @@ export const POCKET_PATH = [[36.2, 49.0], [37.4, 45.2], [40.6, 41.6], [45.2, 41.
 // the house's west side and along its garden (the walkways' `pk` nodes) paved across it
 // down past the bottom of every view and east to the east road's pavement (the café and its garden: southLawn.ts)
 export const TAXI_LAWN = [82.4, 53.2, 139.6, 53.2, 139.6, 125, 82.4, 125];
-// the garden walk turns south at its east end and runs on past the bottom of every view (frame.ts `WORLD`)
-export const TAXI_PATHS = [[[85.2, 53.2], [85.2, 65], [112, 65.6], [128, 66], [128, 125]], [[85.2, 65], [81.0, 68]]];
+// the garden walk turns south at its east end and runs on past the bottom of every view (frame.ts `WORLD`); its
+// branch to the avenue's pavement bends south of the robotaxi shelter
+export const TAXI_PATHS = [[[85.2, 53.2], [85.2, 65], [112, 65.6], [128, 66], [128, 125]], [[85.2, 65], [85.2, 67.4], [81.0, 68]]];
 
 export function pocketParkBenches(env: Env, edge: string) {
   const { pal, statics: S } = env;
