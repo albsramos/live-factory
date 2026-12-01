@@ -74,6 +74,8 @@ export interface Palette {
   /** the roadster's thrusters: the jet's hot core and its colour, and the smoke they raise (lit side, shade) */
   jet: [string, string];
   smoke: [string, string];
+  /** the Falcon 9 (rocket/): its white skin, the black interstage, legs and fins, the engine bells, and the soot on a returned booster, top band first */
+  rocket: { body: Mat; carbon: Mat; bell: Mat; soot: [Mat, Mat, Mat] };
   // people & robots
   /** people's clothes: plain greys, so the robots and the cars are what stands out */
   people: RGB[];
@@ -157,6 +159,7 @@ export function lightPalette(): Palette {
     tintGlass: new Glaze(mat('#38332b', 0.32), 'rgba(18, 14, 8, 0.16)', 'rgba(222, 190, 132, 0.15)', -2.0, 1.3),
     jet: ['#ffffff', 'rgba(120, 196, 255, 0.85)'],
     smoke: ['#fdfdfe', '#c3c6d0'],
+    rocket: { body: mat('#f8f8fa', 0.24), carbon: mat('#2c2d33', 0.4), bell: mat('#8a8c95', 0.36), soot: [mat('#aba79f', 0.28), mat('#cbc8c2', 0.26), mat('#e5e3df', 0.24)] },
     people: [hex('#e2e3e8'), hex('#d3d4da'), hex('#c4c5cc'), hex('#b3b4bc'), hex('#a0a1aa'), hex('#8a8b94')],
     robot: '#2b2c31',
     robotHead: '#17181b',
@@ -232,6 +235,7 @@ export function darkPalette(): Palette {
     tintGlass: new Glaze(mat('#1a1814', 0.3), 'rgba(0, 0, 0, 0.18)', 'rgba(176, 148, 96, 0.11)', -2.0, 1.3),
     jet: ['#effcff', 'rgba(100, 210, 255, 0.8)'],
     smoke: ['#a3a6b1', '#5d606b'],
+    rocket: { body: mat('#4d4f59', 0.36), carbon: mat('#131418', 0.4), bell: mat('#30323a', 0.36), soot: [mat('#35353a', 0.34), mat('#3f3f47', 0.34), mat('#46474f', 0.34)] },
     people: [hex('#6a6c76'), hex('#61636c'), hex('#575962'), hex('#4c4e57'), hex('#7a7c86'), hex('#444650')],
     robot: '#0f1013',
     robotHead: '#08080a',

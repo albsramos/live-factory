@@ -45,6 +45,8 @@ if (params.has('debug')) {
     s.resize(1600, 860);
     (window as unknown as { scene: unknown }).scene = s;
   });
+} else if (params.get('gallery') === 'rocket') {
+  import('./rocketSheet').then((m) => m.rocketSheet(document.getElementById('root')!, params.get('theme') === 'dark'));
 } else if (params.has('gallery')) {
   import('./gallery').then((m) => m.gallery(document.getElementById('root')!));
 } else createRoot(document.getElementById('root')!).render(
