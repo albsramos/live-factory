@@ -108,5 +108,9 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   // the garden walk forks off to the café kiosk's door on the way
   south.walks(g, pk[1], pk[2]);
   g.chain(pk.slice(2));
-  g.link(pk[1], ae[5]);
+  // and across to the avenue's pavement, bending south of the robotaxi shelter (x 82…84.7, y 59.8…66.2) rather
+  // than through its end wall
+  const bend = g.node(85.2, 67.4);
+  g.link(pk[1], bend);
+  g.link(bend, ae[5]);
 }
