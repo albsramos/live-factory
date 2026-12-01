@@ -9,7 +9,10 @@ A Vite + React app; `npm run dev` serves it, `npm run build:site` builds `site-d
 - The page is just the name, a "Possible look" link and the playground: no other text (how to install and use the
   component is in the README).
 - `src/features/playground/` the live scene and its controls. Settings live in the URL (`model/settings.ts`), read
-  with `useSyncExternalStore` (`shared/lib/searchParams.ts`), so a configured view can be shared. The button in the
+  with `useSyncExternalStore` (`shared/lib/searchParams.ts`), so a configured view can be shared. The shapes are the
+  banner (the default), the scene's classic frame, and `whole` (`shape=whole`): the whole built world in a box of its
+  shape, the camera zoomed right out (`zoom` 0.01, which stops at the world's edges). A switch turns the launch site
+  on (`isSpaceport`, `spaceport=1`). The button in the
   scene's corner shows it on the whole screen, `full=1` in the URL, so a link can open straight into it: the stage
   is `position: fixed` over the window, and on the click the browser is also asked for its full screen (a page may
   only ask on a click; an iPhone keeps it for video). On the whole screen a sun / moon button sits beside it
