@@ -176,7 +176,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   if (site) acts.push(...site.acts);
   // and with it, at the quiet edges of wide views: a test track in the west field, and a Loop tunnel for the staff
   // car park's service road (its cars hidden while underground); the trees where they stand are cleared
-  const track = spaceport ? buildTestTrack({ ...env, rng: makeRng(opts.seed * 3301 + 17) }, S) : null;
+  const track = spaceport ? buildTestTrack({ ...env, rng: makeRng(opts.seed * 3301 + 17) }, S, edge) : null;
   const loop = spaceport ? buildLoopTunnel(pal, S) : null;
   if (track) acts.push(track.act);
   // and a mini Tesla Diner with a terrace on the bare strip west of the factory road

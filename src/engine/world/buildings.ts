@@ -6,8 +6,8 @@ import { boxShadow, rectShadow } from '../ground';
 import { box, onFaceX, onFaceY } from '../draw';
 import { drawMesh } from '../mesh';
 import { megapacks } from '../blocks';
-import { solarRoof, windowGlow, windowsX, windowsY, type Band } from '../details';
-import { BoxItem, FnItem } from '../statics';
+import { solarRoof, windowGlow, windowsX, windowsY, type Band, type LitFace } from '../details';
+import { BoxItem, FnItem, type Static } from '../statics';
 import { MESH } from '../traffic/meshes';
 import { charger } from './chargers';
 import { ENTRANCE, drawEntrance, entrancePillars } from './entrance';
@@ -19,7 +19,7 @@ import { Crane } from '../activities/crane';
 import { Looper } from '../activities/looper';
 import type { TruckYard } from '../activities/truckYard';
 import type { Activity, Env } from '../activities/activity';
-import { carMats } from '../palette';
+import { carMats, type Palette } from '../palette';
 
 /**
  * The factory and its dock wing: two loading docks and the charging bay (a lamp by each shows the yard's state), the
@@ -135,37 +135,8 @@ export function buildings(env: Env, edge: string, spaceport = false) {
   );
 
   // ------------------------------------------------------------------------------------------------- pavilion
-  // (not with the launch site, which has its land)
-  if (!spaceport) {
-    S.push(
-      new BoxItem(80, 26, 0, 97, 38, 3.6, pal.white, { edge }, (r) => {
-        windowsY(r, pal, 80, 97, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 7.8], [9.6, 16.6]] }, { top: 0.6, bot: 3.55, every: 0.9, spans: [[7.9, 9.5]], dark: true }]);
-        windowsX(r, pal, 97, 26, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 11.6]] }]);
-      }),
-    );
-    S.push(
-      new BoxItem(86, 24.5, 3.6, 97, 38, 7.4, pal.white, { edge }, (r) => {
-        onFaceY(r, 86, 97, 38, 7.4, (ctx, w) => {
-          const [c0, c1] = r.night ? pal.windowNight : pal.window;
-          const g = ctx.createLinearGradient(0, 0.4, 0, 3.6);
-          g.addColorStop(0, c0);
-          g.addColorStop(1, c1);
-          ctx.fillStyle = g;
-          ctx.fillRect(0.4, 0.4, w - 0.8, 3.2);
-          windowGlow(r, ctx, w, [{ top: 0.4, bot: 3.6, spans: [[0.4, w - 0.4]] }]);
-          // vertical fins
-          for (let u = 0.6; u < w - 0.4; u += 0.42) {
-            ctx.fillStyle = pal.white.left;
-            ctx.fillRect(u, 0.3, 0.16, 3.4);
-            ctx.fillStyle = pal.white.right;
-            ctx.fillRect(u + 0.16, 0.3, 0.05, 3.4);
-          }
-        });
-      }),
-    );
-    S.push(new BoxItem(79.4, 25.4, 3.6, 86, 38.7, 3.95, pal.white, { edge }));
-    S.push(new BoxItem(79.55, 38.3, 0, 79.8, 38.55, 3.6, pal.white));
-  }
+  // (not with the launch site, which has its land: it stands on the test track's infield instead, testTrack.ts)
+  if (!spaceport) S.push(...pavilion(pal, edge));
 
   // ------------------------------------------------------------------------------------------------- robotaxi shelter
   S.push(new BoxItem(84.2, 60.0, 0, 84.45, 66.0, 2.5, pal.white, { edge }));
@@ -267,3 +238,42 @@ export function constructionSite(env: Env, edge: string, acts: Activity[]) {
   acts.push(new Looper(env, 'robot', () => [{ x: 57.4, y: 92.2, z: 3.6, wait: 4 }, { x: 58.4, y: 92.2, z: 3.6, wait: 4 }], 57.4, 92.2, 3.6));
   acts.push(new Looper(env, 'person', () => [{ x: 57.4, y: 87.9, wait: 4 }, { x: 58.9, y: 88.3, wait: 3 }], 57.4, 87.9, 0));
 }
+
+/**
+ * The glass pavilion: a glazed ground floor, glowing warm at night like the factory, and over its east end an upper
+ * storey of glass behind vertical fins, under a thin roof slab. By the street east of the avenue in the town as it is
+ * (x 80…97, y 26…38), or moved by (dx, dy).
+ */
+export function pavilion(pal: Palette, edge: string, dx = 0, dy = 0): Static[] {
+  const X = (x: number) => x + dx, Y = (y: number) => y + dy;
+  return [
+    new BoxItem(X(80), Y(26), 0, X(97), Y(38), 3.6, pal.white, { edge }, (r) => {
+      windowsY(r, pal, X(80), X(97), Y(38), 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 7.8], [9.6, 16.6]] }, { top: 0.6, bot: 3.55, every: 0.9, spans: [[7.9, 9.5]], dark: true }]);
+      windowsX(r, pal, X(97), Y(26), Y(38), 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 11.6]] }]);
+    }),
+    new BoxItem(X(86), Y(24.5), 3.6, X(97), Y(38), 7.4, pal.white, { edge }, (r) => {
+      onFaceY(r, X(86), X(97), Y(38), 7.4, (ctx, w) => {
+        const [c0, c1] = r.night ? pal.windowNight : pal.window;
+        const g = ctx.createLinearGradient(0, 0.4, 0, 3.6);
+        g.addColorStop(0, c0);
+        g.addColorStop(1, c1);
+        ctx.fillStyle = g;
+        ctx.fillRect(0.4, 0.4, w - 0.8, 3.2);
+        windowGlow(r, ctx, w, [{ top: 0.4, bot: 3.6, spans: [[0.4, w - 0.4]] }]);
+        // vertical fins
+        for (let u = 0.6; u < w - 0.4; u += 0.42) {
+          ctx.fillStyle = pal.white.left;
+          ctx.fillRect(u, 0.3, 0.16, 3.4);
+          ctx.fillStyle = pal.white.right;
+          ctx.fillRect(u + 0.16, 0.3, 0.05, 3.4);
+        }
+      });
+    }),
+    new BoxItem(X(79.4), Y(25.4), 3.6, X(86), Y(38.7), 3.95, pal.white, { edge }),
+    new BoxItem(X(79.55), Y(38.3), 0, X(79.8), Y(38.55), 3.6, pal.white),
+  ];
+}
+
+/** The pavilion's glazed faces towards the camera, moved by (dx, dy), for the light they spill on the ground at night. */
+export const pavilionFaces = (dx = 0, dy = 0): LitFace[] => [[80 + dx, 38 + dy, 97 + dx, 38 + dy, 0, 1], [97 + dx, 26 + dy, 97 + dx, 38 + dy, 1, 0]];
+
