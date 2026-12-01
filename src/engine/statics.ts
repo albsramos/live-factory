@@ -47,6 +47,8 @@ export class BoxItem implements Static {
 /** Anything with a bounding box and a draw function. */
 export class FnItem implements Static {
   bake = false;
+  /** animated details (a blinking light) drawn live over the item, baked or not */
+  overlay?: (r: R) => void;
   constructor(
     public x0: number,
     public y0: number,

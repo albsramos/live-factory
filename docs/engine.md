@@ -62,7 +62,7 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   place of the staff park, the lake, the stunt pad, the carrier depot, the second compute hall, the pavilion, the
   charging hub off the avenue, and the east road north of the street with the office and hub beyond it (the builders
   of those take the option and skip their part), on a random stream of its own: three pads in a row, each a launch and
-  a landing pad, masts, the water tower; `rocketFactory.ts` the glass tunnels (`glassTunnel` in `glassHall.ts`) and the
+  a landing pad, inside a ring road and fence, four lightning towers with red beacons (`lightningTower.ts`, the beacon a live overlay), the water tower; `rocketFactory.ts` the glass tunnels (`glassTunnel` in `glassHall.ts`) and the
   opaque rocket factory they lead into (a ribbed assembly hall with roll-up doors and a glass ribbon, a high bay
   behind), and the Optimus robots that tend the site; `coast.ts` the sand and scrub round the site and the beach and
   sea past the third pad, north of the street (its surf, swash and glints drawn every frame through the world's
