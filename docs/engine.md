@@ -68,7 +68,7 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   sea past the third pad, north of the street (its surf, swash and glints drawn every frame through the world's
   `surface` pass, which the scene runs over the cached ground before the shadows; only the launch site has one);
   `launchExtras.ts` the water tower's sphere; and at the edges of wide views, `testTrack.ts` a test track in the
-  west field where scripted cars lap, `diner.ts` a mini Tesla Diner with a terrace by the factory road, and `loopTunnel.ts` a Loop tunnel for the staff car park's service road (its
+  west field where scripted cars lap, `diner.ts` a mini Tesla Diner with a terrace by the factory road and `dinerParking.ts` its car park, and `loopTunnel.ts` a Loop tunnel for the staff car park's service road (its
   cars hidden while underground, through `Traffic.hidden`); what moves there is `activities/launches.ts`; `farWest.ts` a second
   staff car park west of the service road (every car stays, so it needs no routes) with someone walking between the
   cars, and lawns with trees west of the factory and south of both car parks. Ground hooks: `groundPainter` takes painters to run with the pads (`more`) and on top of the lawns
