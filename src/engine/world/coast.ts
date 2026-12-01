@@ -14,6 +14,8 @@ import { blobShadow } from '../ground';
 import { FnItem } from '../statics';
 import { CORNER } from './eastSide';
 
+/** the site's paved ground ends here, just past the ring road's fence (launchSite.ts RING), and the sand begins */
+const SITE_X1 = 146;
 /** the pavement's width along the street, and along the east road, either side of the corner */
 const PAVE = [3.8, 2.0];
 
@@ -82,7 +84,7 @@ const SCRUB: number[][] = [];
   // along the street, south of the pads, and along the back of the beach
   put(80.5, 31, 151, 37.4, 20, (x) => x < 128 || x > 142);
   // (clear of the ring road round the pads and its fence)
-  put(141, -22, 158, 37, 42, (x, y) => x < shoreAt(y) - 4.5 && !(x < 145.5 && y > 0 && y < 32));
+  put(SITE_X1 + 1, -22, 158, 37, 42, (x, y) => x < shoreAt(y) - 4.5);
 }
 
 /** where the shore is, at a given y */
@@ -127,7 +129,7 @@ export function buildCoast(env: Env): Coast {
     // sand: along the street south of the pads, and east of the site up to the beach
     ctx.fillStyle = k.sand;
     ctx.beginPath();
-    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [140.4, -140, 260, 30.2]]) {
+    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [SITE_X1, -140, 260, 30.2]]) {
       ctx.moveTo(X(x0, y0), Y(x0, y0));
       ctx.lineTo(X(x1, y0), Y(x1, y0));
       ctx.lineTo(X(x1, y1), Y(x1, y1));
