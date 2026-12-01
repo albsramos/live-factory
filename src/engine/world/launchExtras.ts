@@ -1,10 +1,8 @@
-// More of the launch site (launchSite.ts): east of the pads, where the east road ran north of the street, a row of
-// propellant spheres and a tracking dish.
+// A sphere on a column or on legs, for the launch site (launchSite.ts): its water tower.
 
 import type { Env } from '../activities/activity';
 import { C } from '../core';
-import { box, CLAY_EDGE, type R } from '../draw';
-import { blobShadow } from '../ground';
+import type { R } from '../draw';
 import { FnItem } from '../statics';
 
 /** A sphere on short legs (a propellant tank) or on a tall frame (the water tower), drawn as a still item. */
@@ -37,49 +35,4 @@ export function sphere(env: Env, x: number, y: number, rad: number, legs: number
     ctx.moveTo(((ox - oy) * C) + rad * 1.2, (ox + oy) * 0.5);
     ctx.ellipse((ox - oy) * C, (ox + oy) * 0.5, rad * 1.2, rad * 0.62, 0, 0, Math.PI * 2);
   }).still());
-}
-
-const DISH = { x: 170, y: 14 };
-
-export function buildLaunchExtras(env: Env, edge: string) {
-  const { pal, statics: S } = env;
-
-  // propellant spheres in a row, east of the pads
-  for (const [x, y] of [[148, 5], [152, 1], [156, -3], [160, -7]]) sphere(env, x, y, 2.1, 1.8);
-
-  // the tracking dish: a pedestal, a yoke and a dish tipped up towards the sky in the south-west
-  const dish = (r: R) => {
-    const ctx = r.ctx;
-    const { x, y } = DISH;
-    box(r, x - 0.9, y - 0.9, 0, x + 0.9, y + 0.9, 3.6, pal.white, { edge: CLAY_EDGE });
-    const X = (x - y) * C, Y = (x + y) * 0.5 - 6.4;
-    ctx.save();
-    ctx.translate(X, Y);
-    ctx.rotate(-0.42);
-    // the back of the dish, then its face
-    ctx.fillStyle = pal.white.right;
-    ctx.beginPath();
-    ctx.ellipse(0.35, 0.3, 3.5, 2.0, 0, 0, Math.PI * 2);
-    ctx.fill();
-    const g = ctx.createLinearGradient(-3, -2, 3, 2);
-    g.addColorStop(0, pal.white.left);
-    g.addColorStop(1, pal.white.top);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 3.4, 1.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // the feed on its struts
-    ctx.strokeStyle = pal.steel.right;
-    ctx.lineWidth = 0.1;
-    ctx.beginPath();
-    for (const [sx, sy] of [[-2.6, 0.9], [2.6, 0.9], [0, -1.6]]) {
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(-0.6, -2.4);
-    }
-    ctx.stroke();
-    ctx.fillStyle = pal.steel.left;
-    ctx.fillRect(-0.85, -2.7, 0.5, 0.5);
-    ctx.restore();
-  };
-  S.push(new FnItem(DISH.x - 3.4, DISH.y - 3.4, 0, DISH.x + 3.4, DISH.y + 3.4, 9, dish, (ctx) => blobShadow(ctx, DISH.x + 2, DISH.y - 1, 2.4, 6)).still());
 }

@@ -243,6 +243,8 @@ export class Scene {
     ctx.drawImage(this.ground as CanvasImageSource, 0, 0);
     ctx.setTransform(this.scale, 0, 0, this.scale, this.tx, this.ty);
     const r = this.r(ctx);
+    // what moves on the ground itself (only the launch site has any: its sea)
+    this.world.surface?.(r);
     // moving shadows, all in one fill so overlaps don't darken
     ctx.beginPath();
     this.world.shadows(ctx);

@@ -62,6 +62,8 @@ export interface World {
   shadows(ctx: Ctx): void;
   /** night lighting on the road (headlights, tail lights), drawn after the shadows and before the items */
   lights(ctx: Ctx): void;
+  /** what moves on the ground itself (the launch site's sea), drawn every frame over the cached ground, before the shadows */
+  surface?(r: R): void;
 }
 
 export interface WorldOptions {
@@ -226,6 +228,8 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
     traffic.lights(ctx);
     site?.lights(ctx);
   };
+  // (only the launch site has a surface that moves: its sea)
+  const surface = site ? (r: R) => site.surface(r) : undefined;
 
-  return { statics: S, casters, traffic, crowd, acts, ground, update, items, shadows, lights };
+  return { statics: S, casters, traffic, crowd, acts, ground, update, items, shadows, lights, surface };
 }

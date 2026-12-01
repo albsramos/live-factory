@@ -114,8 +114,8 @@ any other React setup.
   lands in a ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into the rocket factory,
   a long white ribbed hall with a glass ribbon along its top and a tall high bay behind; behind its shut door it gets
   a new second stage and fairing, and the whole rocket rolls back out and is swung upright for the next launch.
-  Optimus robots tend the water tower, the propellant spheres, the tracking dish and the factory front, all well away
-  from the pads, and no one walks near them.
+  Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in and runs up the sand.
+  Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter
   when a car brakes or waits.
