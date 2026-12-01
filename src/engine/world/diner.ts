@@ -1,4 +1,4 @@
-// With the launch site (the `spaceport` option), a mini Tesla Diner on the strip west of the factory road and south of
+// A mini Tesla Diner on the strip west of the factory road and south of
 // the staff car park, after the one in Hollywood: a round building in brushed steel on an all-glass ground floor with people inside, a
 // canopy lit white underneath and ringed with red neon, a deck behind glass, and a glowing crown on top. Beside it, by
 // the road, a terrace with tables under parasols where staff sit, and Optimus robots carrying orders out to them from

@@ -15,7 +15,7 @@ import { BoxItem, FnItem, TreeItem } from '../statics';
 
 export interface StaffPark {
   acts: Activity[];
-  /** the path round the pond, past the lake and across the park: from the main path at (119, 27.5) to the north belt's at y −47 */
+  /** the path round the pond, past the grove and across the park: from the main path at (119, 27.5) to the north belt's at y −47 */
   walks(g: WalkGraph, from: number, to: number): void;
   /** the pond and its paths, painted into the cached ground layer */
   ground(ctx: Ctx): void;
@@ -140,12 +140,19 @@ export function buildStaffPark(env: Env, sprites: Sprites, edge: string): StaffP
     [137.6, -8, 'poplar', 0.95], [137.8, 2, 'tree2', 0.9], [133, 14, 'tree', 1], [138, 11, 'small', 0.85],
     [124, 32.6, 'tree2', 0.9], [138, 32.5, 'poplar', 0.9], [134, -1, 'small', 0.85], [116.5, 7.5, 'small', 0.8],
   ];
+  // and a loose grove at the park's north end, where its lake once was (the lake lies in the park south of the street
+  // now, lake.ts), clear of the path round its east side
+  trees.push(
+    [107, -33, 'tree', 1], [112, -27, 'tree2', 0.95], [115.5, -36.5, 'small', 0.9], [119, -30.5, 'tree', 1],
+    [123.5, -36, 'poplar', 0.9], [125.5, -27.5, 'tree2', 0.95], [130, -33.5, 'tree', 1], [110, -38.5, 'small', 0.85],
+    [133, -28.5, 'small', 0.85], [117, -24.5, 'small', 0.8],
+  );
   trees.forEach(([x, y, k, s], i) => S.push(new TreeItem(sprites, x, y, k, s, 80 + i * 1.3)));
 
   // the path: off the main path, onto the ring round the pond (the strollers' ring) on its south-west side, off it
   // on the north-east and on north to the north belt's path
   const IN = curve([[119, 27.5], [119.9, 21.5], [119.6, 13], [ring[4].x, ring[4].y]]);
-  // north: up to the lake's south shore (lake.ts), round its east side and on to the belt's path
+  // north: up past the grove, round its east side and on to the belt's path
   const OUT = curve([
     [ring[9].x, ring[9].y], [128.4, -5.5], [126.3, -12], [125.6, -17.4], [128.4, -20.6], [133, -21.6], [136.9, -24],
     [137.9, -30], [137.6, -40], [137.5, -47],

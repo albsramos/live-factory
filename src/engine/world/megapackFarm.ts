@@ -1,5 +1,5 @@
-// With the launch site (the `spaceport` option), a Megapack farm on the strip between the factory road's pavement
-// (x 53.5) and the avenue's (x 66.5), south of the construction site: the batteries that store the site's power. At
+// A Megapack farm on the strip between the factory road's pavement
+// (x 53.5) and the avenue's (x 66.5), south of the construction site: the batteries that store the factory's power. At
 // its north end a fenced substation (a transformer with its radiator fins and bushings, a gantry the lines come in
 // on, and a small control house); south of it four columns of Megapacks, in back-to-back pairs either side of a
 // service aisle with a cable trench down it, where an Optimus walks its rounds. A low fence keeps the walkers on

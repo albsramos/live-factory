@@ -89,9 +89,9 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string, spacepo
     ctx.lineWidth = 1.2;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    // (with the launch site the lawn stops under the carriers' exit road, x 59.9…65.1, rather than at its east kerb,
-    // where its soft edge left a sliver of green along the avenue's pavement)
-    groundRect(ctx, 28, -76, spaceport ? 61 : 64.6, -41);
+    // (the lawn stops under the carriers' exit road, x 59.9…65.1, rather than at its east kerb, where its soft edge
+    // left a sliver of green along the avenue's pavement)
+    groundRect(ctx, 28, -76, 61, -41);
     if (!spaceport) groundPoly(ctx, [79.6, -76, 139.6, -76, 139.6, -22, 102.9, -22, 102.9, -44.2, 79.6, -44.2]);
     ctx.fill();
     ctx.stroke();

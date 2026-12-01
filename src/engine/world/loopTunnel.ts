@@ -1,4 +1,4 @@
-// With the launch site (the `spaceport` option), a Loop tunnel for the staff car park's service road (x −5.8…−0.2):
+// A Loop tunnel for the staff car park's service road (x −5.8…−0.2):
 // below the car parks the road turns west along a walled ramp down into a lit tunnel mouth, facing east (towards the
 // camera), and the road south of it is gone. The car park's cars come up out of the tunnel and turn north into it,
 // and leave by turning west down the ramp and diving in (outskirts.ts). Going in or coming out, a car is drawn clipped

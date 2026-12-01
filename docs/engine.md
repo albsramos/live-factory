@@ -49,9 +49,10 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   past the staff park (x 142–150, a junction of its own with the street, zebras 6 m either side, its own through
   traffic on a random stream of its own) and the office and second charging hub beyond it, `staffPark.ts` more life in the staff park (a pond whose
   fountain and ripples are redrawn every frame, a pergola with staff at lunch, people
-  strolling round the pond, more trees), also on a random stream of its own, `lake.ts` the lake at the park's
-  north end with rocks on its shores and in the water (`pal.rock`), the park's path going round its east side, and `southLawn.ts` the café south of
-  the street (a kiosk whose door is a walkway portal, tables with staff at them), with benches and
+  strolling round the pond, more trees), also on a random stream of its own, a grove at its north end, the park's path going round its east side, and `southLawn.ts` the café south of
+  the street (a kiosk whose door is a walkway portal, tables with staff at them) round `lake.ts`'s lake with rocks on
+  its shores and in the water (`pal.rock`), drawn as it once lay in the staff park and placed turned and drawn out
+  (`PARK_LAKE`), with benches on its shores and
   trees; `northBelt.ts` a lawn with rows of trees and a path along y −47 north of the yard, the Megapacks and the
   staff park, from the avenue's pavements out past the top-left edge and to the east road; `stuntPad.ts` an Easter egg in a clearing of the north belt north of the Megapacks: three roadsters take turns
   for a ring of Optimus, each with its own trick (a spin, a barrel roll or a corkscrew): every 20 s the last drives off
@@ -59,19 +60,20 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   `drawJets` on a vehicle-shaped object; the pad and its driveway off the avenue are part of the road outline,
   `padRoad`, so they are kerbed as one with rounded corners, and `padMarks` paints its circles after the roads), `parkLamps.ts` low lamps along the park paths that glow at night and paint
   pools of light into the ground layer; `launchSite.ts`, with the `spaceport` option, the launch site that takes the
-  place of the staff park, the lake, the stunt pad, the carrier depot, the second compute hall, the pavilion, the
-  charging hub off the avenue, and the east road north of the street with the office and hub beyond it (the builders
+  place of the staff park, the stunt pad, the carrier depot, the second compute hall, the pavilion (moved onto the test
+  track's infield, `pavilion` in `buildings.ts`), the charging hub off the avenue, and the east road north of the street with the office and hub beyond it (the builders
   of those take the option and skip their part), on a random stream of its own: three pads in a row, each a launch and
   a landing pad, inside a ring road and fence, four lightning towers with red beacons (`lightningTower.ts`, the beacon a live overlay), the water tower; `rocketFactory.ts` the glass tunnels (`glassTunnel` in `glassHall.ts`) and the
   opaque rocket factory they lead into (a ribbed assembly hall with roll-up doors and a glass ribbon, a high bay
   behind), and the Optimus robots that tend the site; `coast.ts` the sand and scrub round the site and the beach and
   sea past the third pad, north of the street (its surf, swash and glints drawn every frame through the world's
   `surface` pass, which the scene runs over the cached ground before the shadows; only the launch site has one);
-  `launchExtras.ts` the water tower's sphere; and at the edges of wide views, `testTrack.ts` a roadster test track in the
-  west field, its ends off the view, with a flip zone and the glass pavilion on its infield (`pavilion` in `buildings.ts`, moved there from the street; its roadsters, scripted, lapping
-  and flipping in `trackCars.ts`), `megapackFarm.ts` a Megapack farm and substation south of the construction site, `lake.ts`'s lake, turned and drawn out (`PARK_LAKE`), in the park south of the street (`southLawn.ts`), `diner.ts` a mini Tesla Diner with a terrace by the factory road (the building, glass ground floor to crown, drawn in `dinerDrum.ts`, and the people inside its glass in `dinerInside.ts`, drawn from the ground floor's live overlay like the dock's storeroom) and `dinerParking.ts` its car park, and `loopTunnel.ts` a Loop tunnel for the staff car park's service road (a
+  `launchExtras.ts` the water tower's sphere; what moves there is `activities/launches.ts`. With or without the site,
+  at the edges of wide views: `testTrack.ts` a roadster test track in the west field, its ends off the view, with a
+  flip zone and a test garage on its infield (or the pavilion, with the site; its roadsters, scripted, lapping and
+  flipping in `trackCars.ts`), `megapackFarm.ts` a Megapack farm and substation south of the construction site, `diner.ts` a mini Tesla Diner with a terrace by the factory road (the building, glass ground floor to crown, drawn in `dinerDrum.ts`, and the people inside its glass in `dinerInside.ts`, drawn from the ground floor's live overlay like the dock's storeroom) and `dinerParking.ts` its car park, and `loopTunnel.ts` a Loop tunnel for the staff car park's service road (a
   car reaching past the portal's face is drawn clipped to what the portal leaves in sight, through `Traffic.wrap`, and
-  sorted as if just in front of it; once all of it is out of sight it isn't drawn, through `Traffic.hidden`); what moves there is `activities/launches.ts`; `farWest.ts` a second
+  sorted as if just in front of it; once all of it is out of sight it isn't drawn, through `Traffic.hidden`); `farWest.ts` a second
   staff car park west of the service road (every car stays, so it needs no routes) with someone walking between the
   cars, and lawns with trees west of the factory and south of both car parks. Ground hooks: `groundPainter` takes painters to run with the pads (`more`) and on top of the lawns
   (`onLawns`).

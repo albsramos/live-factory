@@ -130,6 +130,8 @@
   kerb by 0.8 m). Every lane follows the curve (`bendRadius` in `roads.ts`): the street's eastbound traffic turns south
   down the east road and its westbound traffic comes up it, and the east road keeps only its routes south of the
   street (`spawner` with fewer cars). No one walks the east road's pavements or the bend.
+
+- The outskirts' later additions, there with or without the launch site.
   The staff car park's cars come and go by a Loop tunnel west of the service road's south end (`loopTunnel.ts`): they
   spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them, once
   all of a car is deep enough in that the mouth's sides and top hide it; until then `Traffic.wrap` draws it clipped to
@@ -139,7 +141,8 @@
   clear of the cabinets either side. The diner's people (`diner.ts`) sit or stand where
   they are built; its two robots walk the terrace's aisle, outside the drum's boxes. Its small car park's cars stay (no
   routes), the nearest 0.9 m clear of the bay truck's trailer (x 35.1 at the closest); the staff car park's east walk
-  (x 19.5), which would have run through the diner, is gone.
+  (x 19.5), which would have run through the diner, is gone. The park south of the street has the lake: nothing walks
+  through the park, and its trees and benches stand clear of the shore.
 
 ## People
 
