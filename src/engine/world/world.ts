@@ -116,7 +116,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // the scripted scenes
   yard.seedCharging(58);
   acts.push(yard);
-  acts.push(new TruckBay(env));
+  acts.push(new TruckBay(env, !!opts.spaceport));
   const lot = new ChargingLot(env);
   lot.seed(0);
   lot.seed(2);
