@@ -133,7 +133,7 @@
   The staff car park's cars come and go by a Loop tunnel west of the service road's south end (`loopTunnel.ts`): they
   spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them), and
   the service road stops at the tunnel road. The test track's cars (`testTrack.ts`) are scripted, not traffic. The diner's people (`diner.ts`) sit or stand where
-  they are built; its two robots walk the terrace's aisle, outside the drum's boxes. Its car park's cars stay (no
+  they are built; its two robots walk the terrace's aisle, outside the drum's boxes. Its small car park's cars stay (no
   routes), the nearest 0.9 m clear of the bay truck's trailer (x 35.1 at the closest); the staff car park's east walk
   (x 19.5), which would have run through the diner, is gone.
 

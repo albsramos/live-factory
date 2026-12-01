@@ -1,6 +1,6 @@
-// With the launch site (the `spaceport` option), a car park for the diner (diner.ts), on the strip between the staff
-// car park and the loading bay's truck lane: two rows of stalls either side of an aisle, and a driveway at its south
-// end out to the factory road, south of where the bay truck turns in. The cars stay (they need no routes, like the far
+// With the launch site (the `spaceport` option), a small car park for the diner (diner.ts), just north of it at the
+// south end of the strip between the staff car park and the loading bay's truck lane (the rest of the strip stays
+// lawn, apart from the factory): two short rows of stalls either side of an aisle, and a driveway out to the factory road, south of where the bay truck turns in. The cars stay (they need no routes, like the far
 // west car park's), parked nose out to each side; the nearest stand 0.9 m clear of the bay truck's trailer, which
 // comes no further west than x 35.1 there (measured over 15 minutes). The bare strip with the car park's east walk
 // goes (outskirts.ts); the strip west of it is lawn.
@@ -13,9 +13,9 @@ import { FnItem, type Static } from '../statics';
 import { MESH } from '../traffic/meshes';
 
 /** the lot, its two rows' centre lines (x), the aisle between them, the stalls' pitch and the driveway (y) */
-const LOT = { x0: 21.8, x1: 34.3, y0: 92.4, y1: 136.4 };
+const LOT = { x0: 21.8, x1: 34.3, y0: 118.4, y1: 136.4 };
 const ROWS = [{ x: 24.2, hx: -1 }, { x: 31.9, hx: 1 }];
-const PITCH = 3, FIRST = 94.2;
+const PITCH = 3, FIRST = 120.2;
 const DRIVE = { y0: 136.4, y1: 140 };
 
 export function buildDinerParking(pal: Palette, statics: Static[]) {
@@ -38,7 +38,7 @@ export function buildDinerParking(pal: Palette, statics: Static[]) {
     // lawn where the bare strip by the car park was, then the lot and its driveway
     ctx.fillStyle = pal.lawn;
     ctx.beginPath();
-    groundRect(ctx, 19.2, 91.6, LOT.x0, 140);
+    groundRect(ctx, 19.2, 126, LOT.x0, 140);
     ctx.fill();
     ctx.fillStyle = pal.pad;
     ctx.beginPath();
