@@ -1,8 +1,7 @@
-// The lake at the north end of the staff park, between the pergola and the east road, just south of the north
-// belt's trees: an irregular shoreline with a thin pale edge, and rocks along the shore and a few out in the water.
-// The path round it (staffPark.ts) comes up to its south shore and goes round its east side to the belt's path. With
-// the launch site, which has that land, the same lake lies in the middle of the park south of the street, turned and
-// drawn out to fill it (PARK_LAKE), inside its garden walk (southLawn.ts).
+// The lake in the middle of the park south of the street, inside its garden walk (southLawn.ts): an irregular
+// shoreline with a thin pale edge, and rocks along the shore and a few out in the water. Its shoreline is drawn as it
+// once lay at the north end of the staff park, and placed (PARK_LAKE) turned a quarter turn and drawn out to fill the
+// park.
 
 import type { Env } from '../activities/activity';
 import { C, rr } from '../core';

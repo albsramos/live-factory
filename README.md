@@ -81,10 +81,11 @@ any other React setup.
   and a glass pavilion under a big pale roof plate that comes to a shallow point towards the front; across the rest
   of the roof, and on every other building's, the solar panels stand in rows tilted at 45°. Two angular planters on
   the plaza have LED strips that glow warm at night.
-- **Parks for the staff**: a pocket park on the corner by the plaza, a lawn beside the robotaxi stop with a café
-  kiosk, its tables and a queue at the counter, and a bigger park east of the pavilion with a
-  pond and fountain, a lake with rocks at its north end, a pergola where staff have lunch, with grass, paths, trees and benches where
-  employees sit, chat or stroll on their break; low lamps light the paths at night.
+- **Parks for the staff**: a pocket park on the corner by the plaza, a park beside the robotaxi stop with a café
+  kiosk, its tables and a queue at the counter round a lake with rocks and benches on its shores, and a bigger park
+  east of the pavilion with a pond and fountain, a grove at its north end, a pergola where staff have lunch, with
+  grass, paths, trees and benches where employees sit, chat or stroll on their break; low lamps light the paths at
+  night.
 - **An Easter egg**: somewhere in the trees at the top right of a wide view, three roadsters take turns showing off
   for a ring of Optimus, one every 20 seconds, each with its own trick: a spin, a barrel roll or a corkscrew.
 - **The roadster**: every 30 to 45 seconds a low roadster with gold-tinted glass comes along the avenue and hops. Four
@@ -102,13 +103,19 @@ any other React setup.
 - **The home beside the loading bay**: solar roof, wall batteries with breathing status lights, and a carport where
   the car is on its charger.
 - **The outskirts**, for wide views and zooming out: a new factory wing and two staff car parks under solar canopies
-  to the west (a few cars come and go on the service road), with lawns and trees beyond; to the east a second compute
+  to the west, a few cars coming and going on the service road by a Loop tunnel they slide into and out of, with
+  lawns and trees beyond; in the west field a roadster test track where the factory tries its roadsters out, a long
+  loop whose ends run off the view, where roadsters lift on their thrusters and roll, corkscrew or spin through the
+  air over a flip zone by a test garage on its infield; by the factory road a mini Tesla Diner, all glass at street
+  level with people inside, under brushed steel, its canopy lit white underneath and ringed with red neon, a glowing
+  crown on top, and a terrace where staff sit under parasols and Optimus serve, with a small car park beside it; a
+  Megapack farm with its substation on the strip south of the construction site; to the east a second compute
   platform with a robot doing its rounds, a carrier depot behind it, a charging hub that cars turn into off the avenue, and past
   the staff park a second road with a junction of its own, an office and another charging hub; along the top, a belt
   of trees with a path.
 - **A launch site, if you ask for one** (`isSpaceport`): east of the avenue, the staff park, the stunt pad, the
-  carrier depot, the second compute hall, the pavilion and the charging hub give way, and the east road stops at the
-  street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off in a
+  carrier depot, the second compute hall and the charging hub give way, the pavilion moves onto the test track's
+  infield in place of its garage, and the east road stops at the street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off in a
   cloud out of its flame trench and climbs out of sight on a trail of smoke, and about 24 seconds later a sooty
   booster drops back onto the same pad with its grid fins out, brakes on one engine, swings its four legs down and
   lands in a ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into the rocket factory,
@@ -116,13 +123,7 @@ any other React setup.
   a new second stage and fairing, and the whole rocket rolls back out and is swung upright for the next launch.
   A ring road and fence loop round the pads, and four lattice lightning towers stand over them, their red beacons
   blinking at night. Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in
-  and runs up the sand. At the edges of wide views, a roadster test track in the west field where the factory tries its roadsters out, a long loop
-  whose ends run off the view, where roadsters lift on their thrusters and roll, corkscrew or spin through the air
-  over a flip zone, round the glass pavilion moved onto its infield; a Loop tunnel that the staff car park's cars slide into and out of; a
-  Megapack farm with its substation on the strip south of the construction site; the staff park's lake, moved into
-  the park south of the street; and by the factory road a mini Tesla Diner, all glass
-  at street level with people inside, under brushed steel, its canopy lit white underneath and ringed with red neon, a glowing crown on top, and a terrace where staff sit under parasols and Optimus serve, with a small car park beside it.
-  Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
+  and runs up the sand. Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter
   when a car brakes or waits.
@@ -170,7 +171,7 @@ it a height, or put it in a sized box, and it fills that instead:
 | `maxFps` | `30` | Cap on frames drawn per second, to save CPU, GPU and battery. `0` draws on every screen refresh (60, 120 or 144 Hz) |
 | `isReducedMotionIgnored` | `false` | Keep moving even when the visitor has asked for reduced motion (by default the scene then holds still) |
 | `isBranded` | `false` | Letter the factory's front over its main entrance, as at Giga Berlin. Off by default: the scene otherwise shows no text or brand marks |
-| `isSpaceport` | `false` | Turn the east side into a rocket launch site (see *What's in the scene*). Switching it rebuilds the scene |
+| `isSpaceport` | `false` | Turn the east side, north of the street, into a rocket launch site on the coast (see *What's in the scene*); the rest of the town stays as it is. Switching it rebuilds the scene |
 | `label` | none | Accessible description. Without it the scene is treated as decorative (`aria-hidden`) |
 | `className`, `style` | none | Applied to the wrapper `div` |
 

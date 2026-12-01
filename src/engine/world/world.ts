@@ -144,12 +144,10 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // (with the launch site, that land is its: see below)
   const park = spaceport ? null : buildStaffPark({ ...env, rng: makeRng(opts.seed * 7451 + 53) }, sprites, edge);
   if (park) acts.push(...park.acts);
-  // and a lake at its north end, with rocks, on a stream of its own
-  const lake = spaceport ? null : buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) });
-  // a café, its tables and its garden in the park south of the street, on a stream of its own
-  const south = buildSouthLawn({ ...env, rng: makeRng(opts.seed * 6143 + 67) }, sprites, edge, spaceport);
-  // with the launch site, the staff park's lake in the middle of that park instead, on the same stream as it had
-  const pond = spaceport ? buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) }, PARK_LAKE) : null;
+  // a café, its tables and its garden in the park south of the street, on a stream of its own, and in the middle of
+  // that park a lake with rocks (the staff park keeps its pond), on a stream of its own
+  const south = buildSouthLawn({ ...env, rng: makeRng(opts.seed * 6143 + 67) }, sprites, edge);
+  const pond = buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) }, PARK_LAKE);
   // a belt of trees and a path north of the yard, the Megapacks and the staff park, on a stream of its own
   const belt = buildNorthBelt({ ...env, rng: makeRng(opts.seed * 5303 + 71) }, sprites, edge, spaceport);
   // a second staff car park and lawns with trees out west, on a stream of its own
@@ -172,31 +170,28 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
     S.push(charger(pal, LANE_REF + 0.8, LANE_Y + 2.65, [LANE_REF - 0.4, LANE_Y + 1.6, 1.1], depot.lane, true));
     acts.push(depot);
   }
-  // or, in place of the staff park, the lake, the stunt pad, the depot and the compute hall, a rocket launch site
+  // or, in place of the staff park, the stunt pad, the depot and the compute hall, a rocket launch site
   // where a Falcon 9 lifts off every 20 seconds and a booster lands between them, on a stream of its own
   const site = spaceport ? buildLaunchSite({ ...env, rng: makeRng(opts.seed * 2297 + 113) }, sprites, edge) : null;
   if (site) acts.push(...site.acts);
-  // and with it, at the quiet edges of wide views: a test track in the west field, and a Loop tunnel for the staff
-  // car park's service road (its cars hidden while underground); the trees where they stand are cleared
-  const track = spaceport ? buildTestTrack({ ...env, rng: makeRng(opts.seed * 3301 + 17) }, S, edge) : null;
-  const loop = spaceport ? buildLoopTunnel(pal, S) : null;
-  if (track) acts.push(track.act);
-  // and a mini Tesla Diner with a terrace on the bare strip west of the factory road
-  const diner = spaceport ? buildDiner(env) : null;
-  if (diner) acts.push(...diner.acts);
-  const parking = spaceport ? buildDinerParking(pal, S) : null;
-  // and a Megapack farm on the strip between the factory road and the avenue, south of the construction site
-  const farm = spaceport ? buildMegapackFarm(env) : null;
-  if (farm) acts.push(...farm.acts);
-  if (loop) {
-    traffic.hidden = inTunnel;
-    traffic.wrap = tunnelItem(pal);
-  }
-  if (spaceport) {
-    for (let i = S.length - 1; i >= 0; i--) {
-      const t = S[i];
-      if (t instanceof TreeItem && (onTrack(t.x, t.y) || onDiner(t.x, t.y) || onDinerParking(t.x, t.y) || (t.x > LOOP.mouth - 6 && t.x < 2 && t.y > LOOP.y0 - 4 && t.y < LOOP.y1 + 4))) S.splice(i, 1);
-    }
+  // at the quiet edges of wide views, each on a stream of its own: a roadster test track in the west field, a Loop
+  // tunnel for the staff car park's service road (its cars drawn clipped to the portal going in and out, and hidden
+  // once underground), a mini Tesla Diner with a terrace and a small car park on the bare strip west of the factory
+  // road, and a Megapack farm on the strip between the factory road and the avenue, south of the construction site;
+  // the trees where they stand are cleared
+  const track = buildTestTrack({ ...env, rng: makeRng(opts.seed * 3301 + 17) }, S, edge, spaceport);
+  acts.push(track.act);
+  const loop = buildLoopTunnel(pal, S);
+  const diner = buildDiner({ ...env, rng: makeRng(opts.seed * 3529 + 131) });
+  acts.push(...diner.acts);
+  const parking = buildDinerParking(pal, S);
+  const farm = buildMegapackFarm({ ...env, rng: makeRng(opts.seed * 3637 + 137) });
+  acts.push(...farm.acts);
+  traffic.hidden = inTunnel;
+  traffic.wrap = tunnelItem(pal);
+  for (let i = S.length - 1; i >= 0; i--) {
+    const t = S[i];
+    if (t instanceof TreeItem && (onTrack(t.x, t.y, spaceport) || onDiner(t.x, t.y) || onDinerParking(t.x, t.y) || (t.x > LOOP.mouth - 6 && t.x < 2 && t.y > LOOP.y0 - 4 && t.y < LOOP.y1 + 4))) S.splice(i, 1);
   }
   // lamps along the park paths, lit at night
   const lamps = buildParkLamps(env, spaceport);
@@ -223,11 +218,11 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   const spawnCars = carSpawner(env, density, spaceport);
   // (in this order: each paints over the ones before)
   const more = [belt.ground, (ctx: Ctx) => carriers.ground(ctx)];
-  if (depot && park && lake) more.push((ctx) => depot.ground(ctx), park.ground, lake.ground);
+  if (depot && park) more.push((ctx) => depot.ground(ctx), park.ground);
   more.push(west.ground);
   if (site) more.push(site.ground);
   const onLawns = [south.ground, lamps.ground];
-  if (track && loop && diner && parking && farm && pond) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground, farm.ground, pond.ground);
+  onLawns.push(track.ground, loop.ground, diner.ground, parking.ground, farm.ground, pond.ground);
   const ground = groundPainter(pal, lot, outskirts, east, more, onLawns, spaceport);
 
   const update = (dt: number) => {

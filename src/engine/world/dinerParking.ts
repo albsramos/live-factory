@@ -1,4 +1,4 @@
-// With the launch site (the `spaceport` option), a small car park for the diner (diner.ts), just north of it at the
+// A small car park for the diner (diner.ts), just north of it at the
 // south end of the strip between the staff car park and the loading bay's truck lane (the rest of the strip stays
 // lawn, apart from the factory): one short row of stalls with an aisle beside it, and a driveway out to the factory road, south of where the bay truck turns in. The cars stay (they need no routes, like the far
 // west car park's), parked nose out to each side; the nearest stand 0.9 m clear of the bay truck's trailer, which

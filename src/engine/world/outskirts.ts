@@ -89,13 +89,11 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
     laneIn: 86.2,
     laneOut: 83.6,
     waitX: 3,
-    // (with the launch site, in and out by the Loop tunnel west of the service road's south end, loopTunnel.ts)
-    arrive: spaceport
-      ? { pts: [[-70, LOOP_IN_Y], [-1.8, LOOP_IN_Y], [-1.8, 86.2], [3, 86.2]], radii: [3, 2.2] }
-      : { pts: [[-1.8, 230], [-1.8, 86.2], [3, 86.2]], radii: [2.2] },
+    // (in and out by the Loop tunnel west of the service road's south end, loopTunnel.ts)
+    arrive: { pts: [[-70, LOOP_IN_Y], [-1.8, LOOP_IN_Y], [-1.8, 86.2], [3, 86.2]], radii: [3, 2.2] },
     depart: {
       clear: { pts: [[0.5, 83.6], [-4.2, 83.6], [-4.2, 98]], radii: [2.5] },
-      away: spaceport ? { pts: [[-4.2, 98], [-4.2, LOOP_OUT_Y], [-70, LOOP_OUT_Y]], radii: [3] } : { pts: [[-4.2, 98], [-4.2, 230]], radii: [] },
+      away: { pts: [[-4.2, 98], [-4.2, LOOP_OUT_Y], [-70, LOOP_OUT_Y]], radii: [3] },
     },
     chargerGap: 0.35,
     role: 'park',
@@ -198,8 +196,8 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
     // the car park's service road
     ctx.fillStyle = pal.road;
     ctx.beginPath();
-    // (with the launch site it stops at the Loop tunnel's road, loopTunnel.ts)
-    groundRect(ctx, -5.8, 82.2, -0.2, spaceport ? 144 : 260);
+    // (it stops at the Loop tunnel's road, loopTunnel.ts)
+    groundRect(ctx, -5.8, 82.2, -0.2, 144);
     ctx.fill();
     // grass and its path
     ctx.fillStyle = pal.lawn;
@@ -239,9 +237,9 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
   };
 
   const walks = (g: WalkGraph, houseNode: number, streetNode: number) => {
-    // from the south end of the car park up its east side to the home's side path, clear of the reversing cars
-    // (not with the launch site: the diner and its car park stand there, diner.ts, dinerParking.ts)
-    if (!spaceport) g.chain([g.node(19.5, 240, true), g.node(19.5, 96, false, 0.4), g.node(19.2, 74.6, false, 0.4), g.node(27.2, 74.0), houseNode]);
+    // (no walk up the car park's east side to the home's side path: the diner and its car park stand there, diner.ts,
+    // dinerParking.ts)
+    void houseNode;
     if (spaceport) return null;
     // across the staff park from the street walk to its far corner
     const ids = path.slice(1).map(([x, y]) => g.node(x, y));
