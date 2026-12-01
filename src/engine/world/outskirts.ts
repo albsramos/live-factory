@@ -34,7 +34,7 @@ export interface Outskirts {
    * Returns the staff park path's far end, for the east road's pavement to pick up, and the node where the path to
    * the pond branches off.
    */
-  walks(g: WalkGraph, houseNode: number, streetNode: number): { end: number; branch: number };
+  walks(g: WalkGraph, houseNode: number, streetNode: number): { end: number; branch: number } | null;
 }
 
 /** A row of stalls along x. */
@@ -57,7 +57,8 @@ function staff(env: Env, x: number, y: number, stance: 'sit' | 'chat', fx: numbe
   env.crowd.add(w);
 }
 
-export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outskirts {
+/** With `spaceport` the charging hub, the compute hall and the staff park give way to the launch site (launchSite.ts). */
+export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spaceport = false): Outskirts {
   const { pal, traffic, statics: S } = env;
   const trees: [number, number, 'tree' | 'tree2' | 'poplar' | 'small', number][] = [];
 
@@ -117,7 +118,8 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
   merge.keyOf = (v) => (v.role === 'hub' ? 'hub' : 'car');
   merge.yieldKey = 'hub';
   merge.yieldToQueue = false;
-  const hub = new StallLot(env, {
+  // (with the launch site there is no hub: the zones stay, as the avenue's traffic and walkers already reckon with them)
+  const hub = spaceport ? null : new StallLot(env, {
     stalls: [...row([83, 86, 89, 92, 95], 6.4, -1, [86, 92]), ...row([83, 86, 89, 92, 95], 18, 1, [89, 95])],
     laneIn: 14,
     laneOut: 11.2,
@@ -131,19 +133,24 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
     role: 'hub',
     every: [6, 12],
   });
-  canopy(env, edge, 81.3, 2.5, 97.4, 5.7, 2.7, 2.9);
-  canopy(env, edge, 81.3, 18.7, 97.4, 21.9, 21.5, 2.9);
-  trees.push([99.6, 6, 'tree2', 0.9], [99.8, 17.5, 'tree', 0.9]);
+  if (hub) {
+    canopy(env, edge, 81.3, 2.5, 97.4, 5.7, 2.7, 2.9);
+    canopy(env, edge, 81.3, 18.7, 97.4, 21.9, 21.5, 2.9);
+    trees.push([99.6, 6, 'tree2', 0.9], [99.8, 17.5, 'tree', 0.9]);
+  }
 
   // ----------------------------------------------------------------------------------------------- compute and grid storage
   // a second compute platform north of the hub, with a robot doing its rounds; behind it, the carrier depot
   // (activities/carrierDepot.ts, its chargers in world.ts)
-  rackPlatform(S, pal, edge, { x0: 80, y0: -15.2, x1: 100.2, y1: -2.4 }, 5, 5, 200);
-  // under a glass hall of its own, so the racks stay dry
-  S.push(...glassHall(pal, { x0: 80, y0: -15.2, x1: 100.2, y1: -2.4, h: 4.2 }));
-  // back the way it came: a straight line home from the far end would cut between the racks
-  const rounds = new Looper(env, 'robot', () => [{ x: 80.6, y: -17.3, wait: 3 }, { x: 101.2, y: -17.3, wait: 2 }, { x: 101.4, y: -9, wait: 3 }, { x: 101.2, y: -17.3 }], 80.6, -17.3);
-  trees.push([78.9, 1.0, 'tree2', 1], [79.0, -12, 'poplar', 1]);
+  let rounds: Looper | null = null;
+  if (!spaceport) {
+    rackPlatform(S, pal, edge, { x0: 80, y0: -15.2, x1: 100.2, y1: -2.4 }, 5, 5, 200);
+    // under a glass hall of its own, so the racks stay dry
+    S.push(...glassHall(pal, { x0: 80, y0: -15.2, x1: 100.2, y1: -2.4, h: 4.2 }));
+    // back the way it came: a straight line home from the far end would cut between the racks
+    rounds = new Looper(env, 'robot', () => [{ x: 80.6, y: -17.3, wait: 3 }, { x: 101.2, y: -17.3, wait: 2 }, { x: 101.4, y: -9, wait: 3 }, { x: 101.2, y: -17.3 }], 80.6, -17.3);
+    trees.push([78.9, 1.0, 'tree2', 1], [79.0, -12, 'poplar', 1]);
+  }
 
   // ----------------------------------------------------------------------------------------------- staff park
   // east of the pavilion and on north past the hub, to beyond the widest view's edge: grass with a path across it,
@@ -153,17 +160,19 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
   // to the east road's west pavement (eastSide.ts), which runs on past the edges of every view
   // (119, 27.5) is where the path to the pond branches off (staffPark.ts)
   const path = [[104, 40.6], [110, 32], [119, 27.5], [122, 26], [137, 19.5], [139, 18.6]];
-  for (const [x0, y0, x1, y1] of [[109.5, 24.2, 111.3, 24.7], [125.6, 31.2, 127.4, 31.7], [113.4, 35, 113.9, 36.8]]) S.push(new BoxItem(x0, y0, 0, x1, y1, 0.45, pal.white, { edge }));
-  staff(env, 110, 25.05, 'sit', 0, 1);
-  staff(env, 110.9, 25.05, 'sit', 0, 1);
-  staff(env, 126.1, 32.05, 'sit', 0, 1);
-  staff(env, 114.25, 35.9, 'sit', 1, 0);
-  for (const group of [[[114.6, 27.6], [115.7, 28.1], [114.9, 28.9]], [[130.5, 24.8], [131.5, 25.4]]]) {
-    const cx = group.reduce((a, p) => a + p[0], 0) / group.length, cy = group.reduce((a, p) => a + p[1], 0) / group.length;
-    for (const [x, y] of group) staff(env, x, y, 'chat', cx - x, cy - y);
+  if (!spaceport) {
+    for (const [x0, y0, x1, y1] of [[109.5, 24.2, 111.3, 24.7], [125.6, 31.2, 127.4, 31.7], [113.4, 35, 113.9, 36.8]]) S.push(new BoxItem(x0, y0, 0, x1, y1, 0.45, pal.white, { edge }));
+    staff(env, 110, 25.05, 'sit', 0, 1);
+    staff(env, 110.9, 25.05, 'sit', 0, 1);
+    staff(env, 126.1, 32.05, 'sit', 0, 1);
+    staff(env, 114.25, 35.9, 'sit', 1, 0);
+    for (const group of [[[114.6, 27.6], [115.7, 28.1], [114.9, 28.9]], [[130.5, 24.8], [131.5, 25.4]]]) {
+      const cx = group.reduce((a, p) => a + p[0], 0) / group.length, cy = group.reduce((a, p) => a + p[1], 0) / group.length;
+      for (const [x, y] of group) staff(env, x, y, 'chat', cx - x, cy - y);
+    }
+    trees.push([105.5, 20, 'tree', 1], [116.5, 19, 'tree2', 0.95], [129, 31.5, 'tree', 1], [119.5, 35.5, 'small', 0.9], [134, 35, 'tree2', 0.9], [103.5, 31, 'small', 0.85]);
+    trees.push([107, 6, 'tree2', 0.95], [113.5, 11.5, 'tree', 1], [106.5, -3.5, 'small', 0.85]);
   }
-  trees.push([105.5, 20, 'tree', 1], [116.5, 19, 'tree2', 0.95], [129, 31.5, 'tree', 1], [119.5, 35.5, 'small', 0.9], [134, 35, 'tree2', 0.9], [103.5, 31, 'small', 0.85]);
-  trees.push([107, 6, 'tree2', 0.95], [113.5, 11.5, 'tree', 1], [106.5, -3.5, 'small', 0.85]);
 
   // ----------------------------------------------------------------------------------------------- grass by the car park
   // between the car park's east walk and the loading bay's truck lane, down past the bottom of every view (measured:
@@ -175,9 +184,11 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
   const ground = (ctx: Ctx) => {
     ctx.fillStyle = pal.pad;
     ctx.beginPath();
-    groundRect(ctx, 79.4, 1.6, 101, 22.4);
-    groundRect(ctx, 76, 9.4, 79.4, 16.2);
-    groundRect(ctx, 78.8, -38.4, 101, -18.6);
+    if (hub) {
+      groundRect(ctx, 79.4, 1.6, 101, 22.4);
+      groundRect(ctx, 76, 9.4, 79.4, 16.2);
+    }
+    if (!spaceport) groundRect(ctx, 78.8, -38.4, 101, -18.6);
     groundRect(ctx, -6, 75.4, 19.2, 126);
     ctx.fill();
     // the car park's service road
@@ -191,7 +202,7 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
     ctx.lineJoin = 'round';
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    groundPoly(ctx, lawn);
+    if (!spaceport) groundPoly(ctx, lawn);
     groundPoly(ctx, verge);
     ctx.fill();
     ctx.stroke();
@@ -199,18 +210,22 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
     ctx.lineWidth = 1.1;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    for (let i = 1; i < path.length; i++) lineW(ctx, path[i - 1][0], path[i - 1][1], 0, path[i][0], path[i][1], 0);
-    // on to the east road's pavement
-    lineW(ctx, 139, 18.6, 0, 141.2, 18, 0);
+    if (!spaceport) {
+      for (let i = 1; i < path.length; i++) lineW(ctx, path[i - 1][0], path[i - 1][1], 0, path[i][0], path[i][1], 0);
+      // on to the east road's pavement
+      lineW(ctx, 139, 18.6, 0, 141.2, 18, 0);
+    }
     ctx.stroke();
     ctx.lineCap = 'butt';
     // stall lines
     ctx.strokeStyle = pal.roadLine;
     ctx.lineWidth = 0.12;
     ctx.beginPath();
-    for (const x of [81.5, 84.5, 87.5, 90.5, 93.5, 96.5]) {
-      lineW(ctx, x, 3.6, 0, x, 9, 0);
-      lineW(ctx, x, 15.4, 0, x, 20.8, 0);
+    if (hub) {
+      for (const x of [81.5, 84.5, 87.5, 90.5, 93.5, 96.5]) {
+        lineW(ctx, x, 3.6, 0, x, 9, 0);
+        lineW(ctx, x, 15.4, 0, x, 20.8, 0);
+      }
     }
     for (const x of [0, 3, 6, 9, 12, 15, 18]) {
       for (const [y0, y1] of [[76.6, 82], [87.8, 93.2], [98.4, 103.8], [109.6, 115], [120.2, 125.6]]) lineW(ctx, x, y0, 0, x, y1, 0);
@@ -221,6 +236,7 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
   const walks = (g: WalkGraph, houseNode: number, streetNode: number) => {
     // from the south end of the car park up its east side to the home's side path, clear of the reversing cars
     g.chain([g.node(19.5, 240, true), g.node(19.5, 96, false, 0.4), g.node(19.2, 74.6, false, 0.4), g.node(27.2, 74.0), houseNode]);
+    if (spaceport) return null;
     // across the staff park from the street walk to its far corner
     const ids = path.slice(1).map(([x, y]) => g.node(x, y));
     g.chain([streetNode, ...ids]);
@@ -228,5 +244,8 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string): Outski
   };
 
   const litFaces: LitFace[] = [[-6, 72, -6, 100, 1, 0], [-40, 100, -6, 100, 0, 1]];
-  return { acts: [carPark, hub, rounds], hubCrossing, litFaces, ground, walks };
+  const acts: (StallLot | Looper)[] = [carPark];
+  if (hub) acts.push(hub);
+  if (rounds) acts.push(rounds);
+  return { acts, hubCrossing, litFaces, ground, walks };
 }

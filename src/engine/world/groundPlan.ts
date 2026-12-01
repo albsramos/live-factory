@@ -13,8 +13,10 @@ import { padMarks, padRoad } from './stuntPad';
 import { POCKET_LAWN, POCKET_PATH, TAXI_LAWN, TAXI_PATHS } from './streetLife';
 
 /** Rounded kerbs (radius 3) at the four corners of a crossing of two roads, the box where they overlap. */
-export function junctionCorners(ctx: Ctx, x0: number, y0: number, x1: number, y1: number) {
+export function junctionCorners(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, southOnly = false) {
   for (const [cx, cy, ox, oy] of [[x0, y0, -3, -3], [x1, y0, 3, -3], [x0, y1, -3, 3], [x1, y1, 3, 3]]) {
+    // (a T junction, the road only going on south)
+    if (southOnly && cy === y0) continue;
     const ccx = cx + ox, ccy = cy + oy;
     const a0 = Math.atan2(cy + oy - ccy, cx - ccx);
     const a1 = Math.atan2(cy - ccy, cx + ox - ccx);
@@ -35,6 +37,8 @@ export function groundPainter(
   more: ((ctx: Ctx) => void)[] = [],
   /** painted on top of the town's lawns and their paths */
   onLawns: ((ctx: Ctx) => void)[] = [],
+  /** the launch site has the stunt pad's land */
+  spaceport = false,
 ) {
   const roads = (ctx: Ctx) => {
     groundRect(ctx, 68, -180, 76, 260);
@@ -45,7 +49,7 @@ export function groundPainter(
     junctionCorners(ctx, 68, 42, 76, 50);
     east.road(ctx);
     // the stunt pad and its driveway off the avenue
-    padRoad(ctx);
+    if (!spaceport) padRoad(ctx);
     // robotaxi bay
     groundPoly(ctx, [76, 53.5, 79.2, 57.5, 79.2, 70.5, 76, 74.5]);
   };
@@ -53,7 +57,8 @@ export function groundPainter(
   // the glazed facades facing the camera: factory, dock wing (its open face and top band), pavilion, the home
   const litFaces: LitFace[] = [
     [26, 36, 26, 72, 1, 0], [-40, 72, 26, 72, 0, 1], [30, 26.6, 30, 35.4, 1, 0], [30, 0.4, 30, 25.6, 1, 0],
-    [80, 38, 97, 38, 0, 1], [97, 26, 97, 38, 1, 0], [20.4, 84.2, 28.8, 84.2, 0, 1], [28.8, 75.6, 28.8, 84.2, 1, 0],
+    ...(spaceport ? [] : ([[80, 38, 97, 38, 0, 1], [97, 26, 97, 38, 1, 0]] as LitFace[])),
+    [20.4, 84.2, 28.8, 84.2, 0, 1], [28.8, 75.6, 28.8, 84.2, 1, 0],
     ...outskirts.litFaces,
     ...east.litFaces,
   ];
@@ -191,7 +196,7 @@ export function groundPainter(
     for (let y = 42.4; y < 49.7; y += 0.9) groundRect(ctx, 86.25, y, 88.75, y + 0.45);
     ctx.fill();
     east.marks(ctx);
-    padMarks(ctx, pal);
+    if (!spaceport) padMarks(ctx, pal);
     // charging stalls
     ctx.strokeStyle = pal.roadLine;
     ctx.lineWidth = 0.12;

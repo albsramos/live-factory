@@ -33,6 +33,7 @@ import { buildEastSide } from './eastSide';
 import { buildStaffPark } from './staffPark';
 import { buildLake } from './lake';
 import { buildStuntPad } from './stuntPad';
+import { buildLaunchSite } from './launchSite';
 import { buildParkLamps } from './parkLamps';
 import { buildSouthLawn } from './southLawn';
 import { buildNorthBelt } from './northBelt';
@@ -69,6 +70,8 @@ export interface WorldOptions {
   density: number;
   /** whether the factory's front carries the opt-in lettering; the scene flips it in place, without a rebuild */
   branding: Branding;
+  /** a rocket launch site in place of the east side's park, lake, stunt pad, carrier depot and compute hall */
+  spaceport?: boolean;
 }
 
 export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): World {
@@ -98,7 +101,8 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // stay dry and show through
   S.push(...glassHall(pal, { x0: 30, y0: 26.4, x1: 54.0, y1: 35.94, h: 10, isAttached: true, rails: [3.6, 7] }));
   pocketParkBenches(env, edge);
-  buildings(env, edge);
+  const spaceport = !!opts.spaceport;
+  buildings(env, edge, spaceport);
   constructionSite(env, edge, acts);
   streetFurniture(env, sprites, edge);
   // people chatting; robots join in on the streets, but the parks are for staff on their break
@@ -121,26 +125,26 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // two Optimus robots on the factory's roof terrace, also on a stream of their own
   acts.push(...roofWalks({ ...env, rng: makeRng(opts.seed * 6271 + 29) }));
   // the factory wing, car park, compute, Megapacks, charging hub and staff park out on the sides
-  const outskirts = buildOutskirts(env, sprites, edge);
+  const outskirts = buildOutskirts(env, sprites, edge, spaceport);
   acts.push(...outskirts.acts);
   // the east road and what lies past it, on a random stream of its own
-  const east = buildEastSide({ ...env, rng: makeRng(opts.seed * 9157 + 41) }, sprites, edge, density);
+  const east = buildEastSide({ ...env, rng: makeRng(opts.seed * 9157 + 41) }, sprites, edge, density, spaceport);
   acts.push(...east.acts);
   // a pond, a pergola and more staff in the staff park, also on a stream of its own
-  const park = buildStaffPark({ ...env, rng: makeRng(opts.seed * 7451 + 53) }, sprites, edge);
-  acts.push(...park.acts);
+  // (with the launch site, that land is its: see below)
+  const park = spaceport ? null : buildStaffPark({ ...env, rng: makeRng(opts.seed * 7451 + 53) }, sprites, edge);
+  if (park) acts.push(...park.acts);
   // and a lake at its north end, with rocks, on a stream of its own
-  const lake = buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) });
+  const lake = spaceport ? null : buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) });
   // a café, its tables and its garden in the park south of the street, on a stream of its own
   const south = buildSouthLawn({ ...env, rng: makeRng(opts.seed * 6143 + 67) }, sprites, edge);
   // a belt of trees and a path north of the yard, the Megapacks and the staff park, on a stream of its own
-  const belt = buildNorthBelt({ ...env, rng: makeRng(opts.seed * 5303 + 71) }, sprites, edge);
+  const belt = buildNorthBelt({ ...env, rng: makeRng(opts.seed * 5303 + 71) }, sprites, edge, spaceport);
   // a second staff car park and lawns with trees out west, on a stream of its own
   const west = buildFarWest({ ...env, rng: makeRng(opts.seed * 4789 + 83) }, sprites, edge);
   acts.push(...west.acts);
   // an Easter egg in the north belt: roadsters doing tricks for a ring of Optimus, on a stream of its own
-  const pad = buildStuntPad({ ...env, rng: makeRng(opts.seed * 3449 + 97) });
-  acts.push(pad.act);
+  if (!spaceport) acts.push(buildStuntPad({ ...env, rng: makeRng(opts.seed * 3449 + 97) }).act);
   // car carriers loading new cars for delivery in the north yard, on a stream of its own
   const carriers = new CarrierYard({ ...env, rng: makeRng(opts.seed * 2861 + 101) });
   carriers.seed(0, 2);
@@ -150,12 +154,18 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // the carrier depot east of the avenue: carriers parked ready to go, and a charging lane that carriers back into
   // off the avenue now and then, on a stream of its own; a charger beside each parked cab, its cable to a port
   // on the cab's side, and the lane's the same way, south of its cab, where a carrier backing in never reaches
-  const depot = new CarrierDepot(env, makeRng(opts.seed * 3191 + 107), zones.depot);
-  for (const s of depot.spots) S.push(charger(pal, DEPOT_NOSE + 3.95, s.y + 2.65, [DEPOT_NOSE + 2.75, s.y + 1.6, 1.1], s, true));
-  S.push(charger(pal, LANE_REF + 0.8, LANE_Y + 2.65, [LANE_REF - 0.4, LANE_Y + 1.6, 1.1], depot.lane, true));
-  acts.push(depot);
+  const depot = spaceport ? null : new CarrierDepot(env, makeRng(opts.seed * 3191 + 107), zones.depot);
+  if (depot) {
+    for (const s of depot.spots) S.push(charger(pal, DEPOT_NOSE + 3.95, s.y + 2.65, [DEPOT_NOSE + 2.75, s.y + 1.6, 1.1], s, true));
+    S.push(charger(pal, LANE_REF + 0.8, LANE_Y + 2.65, [LANE_REF - 0.4, LANE_Y + 1.6, 1.1], depot.lane, true));
+    acts.push(depot);
+  }
+  // or, in place of the staff park, the lake, the stunt pad, the depot and the compute hall, a rocket launch site
+  // where a Falcon 9 lifts off every 20 seconds and a booster lands between them, on a stream of its own
+  const site = spaceport ? buildLaunchSite({ ...env, rng: makeRng(opts.seed * 2297 + 113) }, sprites, edge) : null;
+  if (site) acts.push(...site.acts);
   // lamps along the park paths, lit at night
-  const lamps = buildParkLamps(env);
+  const lamps = buildParkLamps(env, spaceport);
   staffBreak(env);
   // dock and yard robots
   // two take boxes from inside the factory, through the open garage between the second dock and the bay
@@ -176,7 +186,12 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // however long the page stays open, the crowd never grows past half again its size
   crowd.cap = Math.round(crowd.walkers.length * 1.5);
   const spawnCars = carSpawner(env, density);
-  const ground = groundPainter(pal, lot, outskirts, east, [belt.ground, (ctx) => carriers.ground(ctx), (ctx) => depot.ground(ctx), park.ground, lake.ground, west.ground], [south.ground, lamps.ground]);
+  // (in this order: each paints over the ones before)
+  const more = [belt.ground, (ctx: Ctx) => carriers.ground(ctx)];
+  if (depot && park && lake) more.push((ctx) => depot.ground(ctx), park.ground, lake.ground);
+  more.push(west.ground);
+  if (site) more.push(site.ground);
+  const ground = groundPainter(pal, lot, outskirts, east, more, [south.ground, lamps.ground], spaceport);
 
   const update = (dt: number) => {
     spawnCars(dt);
@@ -205,7 +220,10 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
     (b) => caster(b.x0, b.y0, b.x1, b.y1, b.z1, b),
   );
 
-  const lights = (ctx: Ctx) => traffic.lights(ctx);
+  const lights = (ctx: Ctx) => {
+    traffic.lights(ctx);
+    site?.lights(ctx);
+  };
 
   return { statics: S, casters, traffic, crowd, acts, ground, update, items, shadows, lights };
 }

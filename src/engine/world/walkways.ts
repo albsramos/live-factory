@@ -11,7 +11,8 @@ import { POCKET_PATH } from './streetLife';
 import { ENTRANCE_DOOR } from './entrance';
 
 /** The walkway graph: both pavements of the avenue and the street, the crossings, the plaza, the parks and the doors. */
-export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east: EastSide, south: SouthLawn, belt: NorthBelt, park: StaffPark) {
+/** `park` is missing with the launch site (launchSite.ts), which also has the carrier depot's stretch of pavement. */
+export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east: EastSide, south: SouthLawn, belt: NorthBelt, park: StaffPark | null) {
   const { CW1, CW3, CW4, CW5, YE, YG, LD, LE, NB, NB2, DC } = z;
   const aw = [g.node(66.5, -120, true), g.node(66.5, 4), g.node(66.5, 34.5), g.node(66.5, 40.5), g.node(66.5, 51.5), g.node(66.5, 66), g.node(66.5, 81.5), g.node(66.5, 96), g.node(66.5, 175, true)];
   const awExit = g.node(66.5, 29.8);
@@ -31,10 +32,12 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   // either side of the charging hub's driveway
   const hubSides = [g.node(77.8, 6.8, false, 0.5), g.node(77.8, 17.4, false, 0.5)];
   // either side of the stretch the carrier depot's trailers sweep (activities/carrierDepot.ts), crossed as one
-  const depot = [g.node(77.5, -67.4), g.node(77.5, -34.4)];
-  g.link(ae[0], depot[0]);
-  g.link(depot[0], depot[1], DC);
-  g.link(depot[1], hubSides[0]);
+  if (park) {
+    const depot = [g.node(77.5, -67.4), g.node(77.5, -34.4)];
+    g.link(ae[0], depot[0]);
+    g.link(depot[0], depot[1], DC);
+    g.link(depot[1], hubSides[0]);
+  } else g.link(ae[0], hubSides[0]);
   g.link(hubSides[0], hubSides[1], outskirts.hubCrossing);
   g.chain([hubSides[1], ae[1], ae[2]]);
   g.chain(ae.slice(3));
@@ -87,12 +90,12 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   g.chain(houseWalk);
   // the car park's and the staff park's walks
   const parkPath = outskirts.walks(g, houseWalk[2], sne[1]);
-  const eastRoad = east.walks(g, { north: sne[1], south: sse[2], park: parkPath.end });
+  const eastRoad = east.walks(g, { north: sne[1], south: sse[2], park: parkPath?.end });
   const beltPark = belt.walks(g, { west: awBelt, eastRoad }, [NB2, NB]);
   // round the pond and up to the north belt
-  park.walks(g, parkPath.branch, beltPark);
-  const pd = g.node(88.6, 38.8, true);
-  g.link(pd, sne[0]);
+  if (park && parkPath) park.walks(g, parkPath.branch, beltPark);
+  // the pavilion's door (not with the launch site, which has its land)
+  if (park) g.link(g.node(88.6, 38.8, true), sne[0]);
   // round the west side of the house and along its garden
   const pk = [g.node(85.2, 54.0), g.node(85.2, 65.0), g.node(112, 65.6), g.node(128, 66), g.node(128, 125, true)];
   g.link(sse[0], pk[0]);

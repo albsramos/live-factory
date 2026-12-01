@@ -47,8 +47,10 @@ function lamp(r: R, x: number, y: number, env: Env) {
   }
 }
 
-export function buildParkLamps(env: Env) {
-  for (const [x, y] of LAMPS) {
+/** With `spaceport`, only the lamps west of the avenue and south of the street: the launch site has the rest. */
+export function buildParkLamps(env: Env, spaceport = false) {
+  const lamps = spaceport ? LAMPS.filter(([x, y]) => x < 78 || y > 40) : LAMPS;
+  for (const [x, y] of lamps) {
     env.statics.push(new FnItem(x - 0.12, y - 0.12, 0, x + 0.12, y + 0.12, H + 0.4, (r) => lamp(r, x, y, env), (ctx) => blobShadow(ctx, x + 0.6, y - 0.3, 0.1, 2.2)));
   }
   /** at night, a warm pool of light on the ground under each lamp */
@@ -56,7 +58,7 @@ export function buildParkLamps(env: Env) {
     if (!env.pal.night) return;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    for (const [x, y] of LAMPS) {
+    for (const [x, y] of lamps) {
       const X = (x - y) * C, Y = (x + y) * 0.5;
       ctx.save();
       ctx.translate(X, Y);

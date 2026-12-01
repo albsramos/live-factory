@@ -6,7 +6,7 @@ import { lightT } from '../src/engine/core';
 import type { MatSlot, Mesh } from '../src/engine/mesh';
 import { darkPalette, lightPalette, type Palette } from '../src/engine/palette';
 import { FALCON, STACK_H } from '../src/engine/rocket/falconMesh';
-import { DIRS, finMesh, legMesh, SPAN, STANCE } from '../src/engine/rocket/legsFins';
+import { finMesh, legMesh, SPAN, STANCE } from '../src/engine/rocket/legsFins';
 import { drawFalcon, type FalconPose } from '../src/engine/rocket/rocketItem';
 
 type View = 'side' | 'diag' | 'top' | 'bottom';
@@ -55,7 +55,7 @@ function ortho(ctx: CanvasRenderingContext2D, meshes: Mesh[], mats: MatSlot[], v
 
 function parts(variant: 'stack' | 'booster', legs: number, fins: number): Mesh[] {
   const out: Mesh[] = [FALCON[variant]];
-  for (let k = 0; k < DIRS.length; k++) out.push(legMesh(k, legs), finMesh(k, fins));
+  for (let k = 0; k < 4; k++) out.push(legMesh(k, legs), finMesh(k, fins));
   return out;
 }
 

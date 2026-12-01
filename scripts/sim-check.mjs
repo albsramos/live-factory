@@ -8,12 +8,14 @@
 //   - how many vehicles and people the classic banner shows on average, to compare busyness after a change
 // It starts the dev lab (`vite --mode lab`) itself and drives window.scene from ?debug.
 //
-// Usage: node scripts/sim-check.mjs [minutes = 20]
+// Usage: node scripts/sim-check.mjs [minutes = 20] [--spaceport]   (--spaceport: with the launch site in the east)
 // Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 
-const minutes = Number(process.argv[2] ?? 20);
+const args = process.argv.slice(2);
+const minutes = Number(args.find((a) => !a.startsWith('--')) ?? 20);
+const spaceport = args.includes('--spaceport');
 const server = await createServer({ mode: 'lab', logLevel: 'warn', server: { port: 5390, strictPort: false } });
 await server.listen();
 const url = server.resolvedUrls.local[0];
@@ -24,7 +26,7 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 800, height: 500 } });
   page.on('pageerror', (e) => console.log('page error: ' + e.message));
-  await page.goto(`${url}?debug&speed=0.0001`);
+  await page.goto(`${url}?debug&speed=0.0001${spaceport ? '&spaceport' : ''}`);
   await page.waitForFunction(() => window.scene);
   const r = await page.evaluate((secs) => {
     const s = window.scene;

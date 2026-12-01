@@ -24,6 +24,7 @@ export interface CityOptions {
   isPaused: boolean;
   isReducedMotionIgnored: boolean;
   isBranded: boolean;
+  isSpaceport: boolean;
 }
 
 const reducedQuery = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null);
@@ -35,7 +36,7 @@ export class CityController {
   private isDetachPending = false;
   private isMotionReduced = false;
   private opts: CityOptions = {
-    ...DEFAULTS, theme: 'auto', focusX: 0.5, focusY: 0.5, zoom: 1, isPaused: false, isReducedMotionIgnored: false, isBranded: false,
+    ...DEFAULTS, theme: 'auto', focusX: 0.5, focusY: 0.5, zoom: 1, isPaused: false, isReducedMotionIgnored: false, isBranded: false, isSpaceport: false,
   };
 
   /** The ref callback's work: an element mounts (or updates with new options); null tears down, unless it comes back. */
@@ -118,6 +119,7 @@ export class CityController {
       maxFps: o.maxFps,
       paused: o.isPaused || (this.isMotionReduced && !o.isReducedMotionIgnored),
       branded: o.isBranded,
+      spaceport: o.isSpaceport,
     };
   }
 
