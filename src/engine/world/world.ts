@@ -15,7 +15,7 @@ import type { Palette } from '../palette';
 import type { Item } from '../sort';
 import type { Sprites } from '../sprites';
 import { caster, type Caster } from '../shade';
-import { BoxItem, type Static } from '../statics';
+import { BoxItem, TreeItem, type Static } from '../statics';
 import { Traffic } from '../traffic/traffic';
 import { Crowd, WalkGraph } from '../people/crowd';
 import { ChargingLot } from '../activities/chargingLot';
@@ -34,6 +34,8 @@ import { buildStaffPark } from './staffPark';
 import { buildLake } from './lake';
 import { buildStuntPad } from './stuntPad';
 import { buildLaunchSite } from './launchSite';
+import { buildTestTrack, onTrack } from './testTrack';
+import { buildLoopTunnel, inTunnel, LOOP } from './loopTunnel';
 import { buildParkLamps } from './parkLamps';
 import { buildSouthLawn } from './southLawn';
 import { buildNorthBelt } from './northBelt';
@@ -169,6 +171,18 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // where a Falcon 9 lifts off every 20 seconds and a booster lands between them, on a stream of its own
   const site = spaceport ? buildLaunchSite({ ...env, rng: makeRng(opts.seed * 2297 + 113) }, sprites, edge) : null;
   if (site) acts.push(...site.acts);
+  // and with it, at the quiet edges of wide views: a test track in the west field, and a Loop tunnel for the staff
+  // car park's service road (its cars hidden while underground); the trees where they stand are cleared
+  const track = spaceport ? buildTestTrack(pal, S) : null;
+  const loop = spaceport ? buildLoopTunnel(pal, S) : null;
+  if (track) acts.push(track.act);
+  if (loop) traffic.hidden = inTunnel;
+  if (spaceport) {
+    for (let i = S.length - 1; i >= 0; i--) {
+      const t = S[i];
+      if (t instanceof TreeItem && (onTrack(t.x, t.y) || (t.x > LOOP.mouth - 6 && t.x < 2 && t.y > LOOP.y0 - 4 && t.y < LOOP.y1 + 4))) S.splice(i, 1);
+    }
+  }
   // lamps along the park paths, lit at night
   const lamps = buildParkLamps(env, spaceport);
   staffBreak(env);
@@ -197,7 +211,9 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   if (depot && park && lake) more.push((ctx) => depot.ground(ctx), park.ground, lake.ground);
   more.push(west.ground);
   if (site) more.push(site.ground);
-  const ground = groundPainter(pal, lot, outskirts, east, more, [south.ground, lamps.ground], spaceport);
+  const onLawns = [south.ground, lamps.ground];
+  if (track && loop) onLawns.push(track.ground, loop.ground);
+  const ground = groundPainter(pal, lot, outskirts, east, more, onLawns, spaceport);
 
   const update = (dt: number) => {
     spawnCars(dt);
@@ -229,6 +245,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   const lights = (ctx: Ctx) => {
     traffic.lights(ctx);
     site?.lights(ctx);
+    track?.glow(ctx);
   };
   // (only the launch site has a surface that moves: its sea)
   const surface = site ? (r: R) => site.surface(r) : undefined;

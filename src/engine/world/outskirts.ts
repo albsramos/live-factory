@@ -7,6 +7,7 @@
 //          a charging hub that cars turn
 //          into off the northbound lane, and a park for staff on their break east of the pavilion
 
+import { LOOP_IN_Y, LOOP_OUT_Y } from './loopTunnel';
 import type { Env } from '../activities/activity';
 import { Looper } from '../activities/looper';
 import { rackPlatform } from '../blocks';
@@ -88,10 +89,13 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
     laneIn: 86.2,
     laneOut: 83.6,
     waitX: 3,
-    arrive: { pts: [[-1.8, 230], [-1.8, 86.2], [3, 86.2]], radii: [2.2] },
+    // (with the launch site, in and out by the Loop tunnel west of the service road's south end, loopTunnel.ts)
+    arrive: spaceport
+      ? { pts: [[-70, LOOP_IN_Y], [-1.8, LOOP_IN_Y], [-1.8, 86.2], [3, 86.2]], radii: [3, 2.2] }
+      : { pts: [[-1.8, 230], [-1.8, 86.2], [3, 86.2]], radii: [2.2] },
     depart: {
       clear: { pts: [[0.5, 83.6], [-4.2, 83.6], [-4.2, 98]], radii: [2.5] },
-      away: { pts: [[-4.2, 98], [-4.2, 230]], radii: [] },
+      away: spaceport ? { pts: [[-4.2, 98], [-4.2, LOOP_OUT_Y], [-70, LOOP_OUT_Y]], radii: [3] } : { pts: [[-4.2, 98], [-4.2, 230]], radii: [] },
     },
     chargerGap: 0.35,
     role: 'park',
@@ -194,7 +198,8 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
     // the car park's service road
     ctx.fillStyle = pal.road;
     ctx.beginPath();
-    groundRect(ctx, -5.8, 82.2, -0.2, 260);
+    // (with the launch site it stops at the Loop tunnel's road, loopTunnel.ts)
+    groundRect(ctx, -5.8, 82.2, -0.2, spaceport ? 144 : 260);
     ctx.fill();
     // grass and its path
     ctx.fillStyle = pal.lawn;
