@@ -3,7 +3,7 @@
 // them, a short queue at the counter, benches and trees. The kiosk's door is
 // a portal of the walkway graph, so people come and go. A random stream of its own keeps the rest of the town as it
 // was. With the launch site the staff park's lake lies in the middle of this park (lake.ts `PARK_LAKE`): the trees
-// on it or by its shore give way, and the two benches stand on its south shore, their staff looking out over it.
+// on it or by its shore give way, and the two benches stand on its long shores, their staff looking out over it.
 
 import type { Activity, Env } from '../activities/activity';
 import { box, type Ctx, type R } from '../draw';
@@ -68,11 +68,12 @@ export function buildSouthLawn(env: Env, sprites: Sprites, edge: string, spacepo
       person(x0 + 1.3, y0 + 0.85, 'sit', 0, 1);
     }
   } else {
-    // on the lake's south shore, the staff on the north side of each bench looking out over the water
-    for (const [x0, y0] of [[96, 86.2], [105, 88.6]]) {
-      S.push(new BoxItem(x0, y0, 0, x0 + 1.8, y0 + 0.5, 0.45, pal.white, { edge }));
-      person(x0 + 0.5, y0 - 0.35, 'sit', 0, -1);
-      person(x0 + 1.3, y0 - 0.35, 'sit', 0, -1);
+    // one on each long shore, the staff on the lake's side of it looking out over the water
+    for (const [x0, y0, fx] of [[112.2, 83, -1], [83.6, 89, 1]]) {
+      S.push(new BoxItem(x0, y0, 0, x0 + 0.5, y0 + 1.8, 0.45, pal.white, { edge }));
+      const sx = fx < 0 ? x0 - 0.35 : x0 + 0.85;
+      person(sx, y0 + 0.5, 'sit', fx, 0);
+      person(sx, y0 + 1.3, 'sit', fx, 0);
     }
   }
 
@@ -82,7 +83,7 @@ export function buildSouthLawn(env: Env, sprites: Sprites, edge: string, spacepo
     [133, 60, 'tree', 1], [135.5, 72, 'tree2', 0.95], [136.5, 86, 'poplar', 0.9], [133, 101, 'tree', 1], [122, 106, 'small', 0.85],
   ];
   trees.forEach(([x, y, kind, s], i) => {
-    if (spaceport && nearLake(x, y, 3, PARK_LAKE.dx, PARK_LAKE.dy)) return;
+    if (spaceport && nearLake(x, y, 4.5, PARK_LAKE)) return;
     S.push(new TreeItem(sprites, x, y, kind, s, 100 + i * 1.3));
   });
 
