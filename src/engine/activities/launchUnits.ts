@@ -44,6 +44,8 @@ export class Unit implements Item {
   thrust = 0;
   /** whether the transporter is out of sight in its hangar */
   hidden = true;
+  /** whether any of it (the rocket's nose reaches past the transporter's tail) is still inside the hangar */
+  private through = false;
 
   constructor(
     readonly pal: Palette,
@@ -90,6 +92,7 @@ export class Unit implements Item {
     }
     if (this.hasRocket()) growBox(b, this.rocket);
     // in front of the hangar, as far as the sort is concerned
+    this.through = !this.hidden && b.y0 < this.hangar.y1;
     b.y0 = Math.max(b.y0, this.hangar.y1);
     setBox(this, b);
   }
@@ -101,7 +104,7 @@ export class Unit implements Item {
   draw(r: R) {
     const { pal } = this;
     const ctx = r.ctx;
-    const through = !this.hidden && this.hingeY - this.back * this.travel - this.len < this.hangar.y1;
+    const through = this.through;
     if (!this.hidden) {
       ctx.save();
       if (through) clipToDoor(ctx, this.hangar, this.door);
