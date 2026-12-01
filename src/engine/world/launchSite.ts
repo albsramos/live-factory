@@ -10,11 +10,12 @@
 import type { Activity, Env } from '../activities/activity';
 import { Launches, TRENCH } from '../activities/launches';
 import { PADS } from '../activities/launchTimeline';
-import type { Ctx } from '../draw';
+import type { Ctx, R } from '../draw';
 import { arcPts, groundPoly, groundRect, lineW } from '../ground';
 import type { Sprites } from '../sprites';
 import { BoxItem } from '../statics';
-import { buildLaunchExtras, sphere } from './launchExtras';
+import { sphere } from './launchExtras';
+import { buildCoast } from './coast';
 import { buildRocketFactory, HALL, PARK_Y } from './rocketFactory';
 
 /** each pad's concrete circle */
@@ -25,6 +26,8 @@ export interface LaunchSite {
   ground(ctx: Ctx): void;
   /** at night, the engines' glow on the ground */
   lights(ctx: Ctx): void;
+  /** the sea's surf, swash and glints, every frame */
+  surface(r: R): void;
 }
 
 export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): LaunchSite {
@@ -40,10 +43,11 @@ export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): Launc
   sphere(env, 120, -10, 2.3, 13);
 
 
-  buildLaunchExtras(env, edge);
+  const coast = buildCoast(env);
   const launches = new Launches(env, PARK_Y, factory.factory);
 
   const ground = (ctx: Ctx) => {
+    coast.ground(ctx);
     // the pads, and the rails' beds from each up to its tunnel
     ctx.fillStyle = pal.pad;
     ctx.beginPath();
@@ -76,5 +80,5 @@ export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): Launc
     ctx.stroke();
   };
 
-  return { acts: [launches, ...factory.acts], ground, lights: (ctx) => launches.lights(ctx) };
+  return { acts: [launches, ...factory.acts], ground, lights: (ctx) => launches.lights(ctx), surface: coast.surface };
 }

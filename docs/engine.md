@@ -64,7 +64,10 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   of those take the option and skip their part), on a random stream of its own: three pads in a row, each a launch and
   a landing pad, masts, the water tower; `rocketFactory.ts` the glass tunnels (`glassTunnel` in `glassHall.ts`) and the
   opaque rocket factory they lead into (a ribbed assembly hall with roll-up doors and a glass ribbon, a high bay
-  behind), and the Optimus robots that tend the site; `launchExtras.ts` the spheres and the dish; what moves there is `activities/launches.ts`; `farWest.ts` a second
+  behind), and the Optimus robots that tend the site; `coast.ts` the sand and scrub round the site and the beach and
+  sea past the third pad, north of the street (its surf, swash and glints drawn every frame through the world's
+  `surface` pass, which the scene runs over the cached ground before the shadows; only the launch site has one);
+  `launchExtras.ts` the water tower's sphere; what moves there is `activities/launches.ts`; `farWest.ts` a second
   staff car park west of the service road (every car stays, so it needs no routes) with someone walking between the
   cars, and lawns with trees west of the factory and south of both car parks. Ground hooks: `groundPainter` takes painters to run with the pads (`more`) and on top of the lawns
   (`onLawns`).

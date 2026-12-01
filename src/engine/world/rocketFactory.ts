@@ -3,8 +3,8 @@
 // rockets. In the manner of SpaceX's own buildings: a long, low white assembly hall clad in vertical ribs, a dark
 // ribbon of glass along the top of its walls that glows at night, and behind it a taller high bay with a tall
 // glazed slot up the middle of its front; flat roofs with skylight strips. Optimus robots look after the site, all
-// well away from the pads and the way their exhaust blows: at the water tower, along the propellant spheres, at the
-// tracking dish and in front of the factory between the tunnels.
+// well away from the pads and the way their exhaust blows: at the water tower and in front of the factory between the
+// tunnels.
 //
 // Layout (world metres): lanes at the pads' x (90, 110, 130); tunnels y −31…−24; the assembly hall x 82–138,
 // y −73…−31, 12 m high; the high bay x 94–126, y −95…−73, 21 m high.
@@ -81,9 +81,6 @@ export function buildRocketFactory(env: Env, edge: string) {
   // Optimus looking after the site, up and down beside what they look after, facing it while they work
   const walks: [number, number, number, number, [number, number]][] = [
     [118, -6.6, 122.4, -6.6, [0, -1]], // the water tower
-    [146.6, 0.6, 154.6, -7.4, [1, 1]], // along the propellant spheres, on their far side from the pads
-    [158.4, -10.6, 150.4, -2.6, [1, 1]],
-    [167, 18.6, 172.6, 18.6, [0, -1]], // the tracking dish
     [97.5, -28.6, 103.5, -28.6, [0, -1]], // the factory's front between the tunnels
     [116.5, -28.6, 123.5, -28.6, [0, -1]],
   ];
