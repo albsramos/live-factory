@@ -118,7 +118,7 @@ any other React setup.
   blinking at night. Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in
   and runs up the sand. At the edges of wide views, a test track where cars lap in the west field, and a Loop tunnel
   that the staff car park's cars dive into and come up out of; and by the factory road a mini Tesla Diner, a round
-  stacked drum with red and white bands of light, and a terrace where staff sit under parasols and Optimus serve.
+  stacked drum with red and white bands of light, and a terrace where staff sit under parasols and Optimus serve, with a car park beside it.
   Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter

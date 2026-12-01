@@ -240,7 +240,8 @@ export function buildOutskirts(env: Env, sprites: Sprites, edge: string, spacepo
 
   const walks = (g: WalkGraph, houseNode: number, streetNode: number) => {
     // from the south end of the car park up its east side to the home's side path, clear of the reversing cars
-    g.chain([g.node(19.5, 240, true), g.node(19.5, 96, false, 0.4), g.node(19.2, 74.6, false, 0.4), g.node(27.2, 74.0), houseNode]);
+    // (not with the launch site: the diner and its car park stand there, diner.ts, dinerParking.ts)
+    if (!spaceport) g.chain([g.node(19.5, 240, true), g.node(19.5, 96, false, 0.4), g.node(19.2, 74.6, false, 0.4), g.node(27.2, 74.0), houseNode]);
     if (spaceport) return null;
     // across the staff park from the street walk to its far corner
     const ids = path.slice(1).map(([x, y]) => g.node(x, y));

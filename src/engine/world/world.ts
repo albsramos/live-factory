@@ -36,6 +36,7 @@ import { buildStuntPad } from './stuntPad';
 import { buildLaunchSite } from './launchSite';
 import { buildTestTrack, onTrack } from './testTrack';
 import { buildDiner, onDiner } from './diner';
+import { buildDinerParking, onDinerParking } from './dinerParking';
 import { buildLoopTunnel, inTunnel, LOOP } from './loopTunnel';
 import { buildParkLamps } from './parkLamps';
 import { buildSouthLawn } from './southLawn';
@@ -180,11 +181,12 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // and a mini Tesla Diner with a terrace on the bare strip west of the factory road
   const diner = spaceport ? buildDiner(env) : null;
   if (diner) acts.push(...diner.acts);
+  const parking = spaceport ? buildDinerParking(pal, S) : null;
   if (loop) traffic.hidden = inTunnel;
   if (spaceport) {
     for (let i = S.length - 1; i >= 0; i--) {
       const t = S[i];
-      if (t instanceof TreeItem && (onTrack(t.x, t.y) || onDiner(t.x, t.y) || (t.x > LOOP.mouth - 6 && t.x < 2 && t.y > LOOP.y0 - 4 && t.y < LOOP.y1 + 4))) S.splice(i, 1);
+      if (t instanceof TreeItem && (onTrack(t.x, t.y) || onDiner(t.x, t.y) || onDinerParking(t.x, t.y) || (t.x > LOOP.mouth - 6 && t.x < 2 && t.y > LOOP.y0 - 4 && t.y < LOOP.y1 + 4))) S.splice(i, 1);
     }
   }
   // lamps along the park paths, lit at night
@@ -216,7 +218,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   more.push(west.ground);
   if (site) more.push(site.ground);
   const onLawns = [south.ground, lamps.ground];
-  if (track && loop && diner) onLawns.push(track.ground, loop.ground, diner.ground);
+  if (track && loop && diner && parking) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground);
   const ground = groundPainter(pal, lot, outskirts, east, more, onLawns, spaceport);
 
   const update = (dt: number) => {
