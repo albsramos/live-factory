@@ -37,7 +37,8 @@ import { buildLaunchSite } from './launchSite';
 import { buildTestTrack, onTrack } from './testTrack';
 import { buildDiner, onDiner } from './diner';
 import { buildDinerParking, onDinerParking } from './dinerParking';
-import { buildLoopTunnel, inTunnel, LOOP } from './loopTunnel';
+import { buildMegapackFarm } from './megapackFarm';
+import { buildLoopTunnel, inTunnel, LOOP, tunnelItem } from './loopTunnel';
 import { buildParkLamps } from './parkLamps';
 import { buildSouthLawn } from './southLawn';
 import { buildNorthBelt } from './northBelt';
@@ -175,14 +176,20 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   if (site) acts.push(...site.acts);
   // and with it, at the quiet edges of wide views: a test track in the west field, and a Loop tunnel for the staff
   // car park's service road (its cars hidden while underground); the trees where they stand are cleared
-  const track = spaceport ? buildTestTrack(pal, S) : null;
+  const track = spaceport ? buildTestTrack({ ...env, rng: makeRng(opts.seed * 3301 + 17) }, S) : null;
   const loop = spaceport ? buildLoopTunnel(pal, S) : null;
   if (track) acts.push(track.act);
   // and a mini Tesla Diner with a terrace on the bare strip west of the factory road
   const diner = spaceport ? buildDiner(env) : null;
   if (diner) acts.push(...diner.acts);
   const parking = spaceport ? buildDinerParking(pal, S) : null;
-  if (loop) traffic.hidden = inTunnel;
+  // and a Megapack farm on the strip between the factory road and the avenue, south of the construction site
+  const farm = spaceport ? buildMegapackFarm(env) : null;
+  if (farm) acts.push(...farm.acts);
+  if (loop) {
+    traffic.hidden = inTunnel;
+    traffic.wrap = tunnelItem(pal);
+  }
   if (spaceport) {
     for (let i = S.length - 1; i >= 0; i--) {
       const t = S[i];
@@ -218,7 +225,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   more.push(west.ground);
   if (site) more.push(site.ground);
   const onLawns = [south.ground, lamps.ground];
-  if (track && loop && diner && parking) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground);
+  if (track && loop && diner && parking && farm) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground, farm.ground);
   const ground = groundPainter(pal, lot, outskirts, east, more, onLawns, spaceport);
 
   const update = (dt: number) => {
