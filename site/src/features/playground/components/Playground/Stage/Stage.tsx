@@ -7,6 +7,7 @@ import styles from './Stage.module.css';
 
 const LABEL =
   'An animated isometric factory town: traffic and semis, robotaxis, charging cars, a crane, a compute platform and humanoid robots among people';
+const LABEL_SITE = `${LABEL}, and a rocket launch site on the coast where rockets lift off and boosters land`;
 
 // Safari before 16.4 only has the prefixed names
 type Fullscreenable = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
@@ -31,7 +32,8 @@ function exitFullscreen() {
 }
 
 /**
- * The scene itself: a 1630 × 520 banner showing the whole height, or the scene in its own 1.86 : 1 shape. On the whole
+ * The scene itself: a 1630 × 520 banner showing the whole height, the scene in its own 1.86 : 1 shape, or the whole
+ * built world (its box's shape, the camera zoomed out until it reaches the edges). On the whole
  * screen (`full=1` in the URL, so a link can open straight into it) it fills the window; pressing the button also
  * asks the browser for its full screen, which a page may only do on a click. On the whole screen the theme tabs are out
  * of reach, so a sun / moon button beside it switches day and night.
@@ -39,6 +41,7 @@ function exitFullscreen() {
 export function Stage() {
   const s = useSettings();
   const isBanner = s.shape === 'banner' && !s.isFull;
+  const isWhole = s.shape === 'whole' && !s.isFull;
   const rootRef = useRef<HTMLDivElement>(null);
   const isPageDark = useMediaQuery('(prefers-color-scheme: dark)');
   // with no theme in the URL the scene follows the page
@@ -61,11 +64,14 @@ export function Stage() {
         theme={s.theme}
         speed={s.speed}
         density={s.crowd}
-        fit={isBanner ? 'contain' : 'cover'}
+        fit={isBanner || isWhole ? 'contain' : 'cover'}
+        // zoomed right out, the camera stops where it would show past the built world: in a box its shape, all of it
+        zoom={isWhole ? 0.01 : 1}
         isPaused={s.isPaused}
         isReducedMotionIgnored={s.isMotionForced}
         isBranded
-        label={LABEL}
+        isSpaceport={s.isSpaceport}
+        label={s.isSpaceport ? LABEL_SITE : LABEL}
       />
       <div className={styles.tools}>
         {s.isFull && (

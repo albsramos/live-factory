@@ -10,8 +10,14 @@
   aspect-ratio: 1630 / 520;
 }
 
-/* the scene keeps its own shape unless the banner gives it a height to fill */
-.root[data-shape="banner"] > .scene {
+/* the whole built world: its box's shape (300 × 105 design units) */
+.root[data-shape="whole"] {
+  aspect-ratio: 300 / 105;
+}
+
+/* the scene keeps its own shape unless the banner or the whole world gives it a height to fill */
+.root[data-shape="banner"] > .scene,
+.root[data-shape="whole"] > .scene {
   height: 100%;
 }
 

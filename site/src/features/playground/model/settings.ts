@@ -3,14 +3,19 @@
 import type { ThemeChoice } from 'live-factory';
 import { patchSearch, useSearch } from '../../../shared/lib/searchParams';
 
-/** `banner` (the default) is a 1630 × 520 strip showing the whole height; `classic` is the scene's own 1.86 : 1. */
-export type Shape = 'banner' | 'classic';
+/**
+ * `banner` (the default) is a 1630 × 520 strip showing the whole height; `classic` is the scene's own 1.86 : 1;
+ * `whole` is the whole built world, out to its edges (300 : 105).
+ */
+export type Shape = 'banner' | 'classic' | 'whole';
 
 export interface Settings {
   theme: ThemeChoice;
   speed: number;
   crowd: number;
   shape: Shape;
+  /** the launch site on the east side (`isSpaceport`) */
+  isSpaceport: boolean;
   isPaused: boolean;
   /** run even though the visitor asked for reduced motion (they pressed Play) */
   isMotionForced: boolean;
@@ -38,7 +43,8 @@ export function readSettings(search: string): Settings {
     theme: pick(p.get('theme'), ['auto', 'light', 'dark'], 'auto'),
     speed: number(p.get('speed'), 1, SPEED),
     crowd: number(p.get('crowd'), 1, CROWD),
-    shape: pick(p.get('shape'), ['banner', 'classic'], 'banner'),
+    shape: pick(p.get('shape'), ['banner', 'classic', 'whole'], 'banner'),
+    isSpaceport: p.get('spaceport') === '1',
     isPaused: p.get('paused') === '1',
     isMotionForced: p.get('motion') === '1',
     isFull: p.get('full') === '1',
@@ -57,6 +63,7 @@ export const setTheme = (theme: ThemeChoice) => patchSearch({ theme: theme === '
 export const setSpeed = (speed: number) => patchSearch({ speed: speed === 1 ? null : String(speed) });
 export const setCrowd = (crowd: number) => patchSearch({ crowd: crowd === 1 ? null : crowd.toFixed(1) });
 export const setShape = (shape: Shape) => patchSearch({ shape: shape === 'banner' ? null : shape });
+export const setSpaceport = (isSpaceport: boolean) => patchSearch({ spaceport: isSpaceport ? '1' : null });
 export const setFull = (isFull: boolean) => patchSearch({ full: isFull ? '1' : null });
 export const pause = () => patchSearch({ paused: '1' });
 /** Run the scene; `isOverridingMotion` when the visitor's reduced-motion setting is what holds it still. */
