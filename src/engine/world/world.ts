@@ -31,7 +31,7 @@ import { charger } from './chargers';
 import type { Activity, Env } from '../activities/activity';
 import { buildEastSide } from './eastSide';
 import { buildStaffPark } from './staffPark';
-import { buildLake } from './lake';
+import { buildLake, PARK_LAKE } from './lake';
 import { buildStuntPad } from './stuntPad';
 import { buildLaunchSite } from './launchSite';
 import { buildTestTrack, onTrack } from './testTrack';
@@ -147,7 +147,9 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   // and a lake at its north end, with rocks, on a stream of its own
   const lake = spaceport ? null : buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) });
   // a café, its tables and its garden in the park south of the street, on a stream of its own
-  const south = buildSouthLawn({ ...env, rng: makeRng(opts.seed * 6143 + 67) }, sprites, edge);
+  const south = buildSouthLawn({ ...env, rng: makeRng(opts.seed * 6143 + 67) }, sprites, edge, spaceport);
+  // with the launch site, the staff park's lake in the middle of that park instead, on the same stream as it had
+  const pond = spaceport ? buildLake({ ...env, rng: makeRng(opts.seed * 3967 + 89) }, PARK_LAKE.dx, PARK_LAKE.dy) : null;
   // a belt of trees and a path north of the yard, the Megapacks and the staff park, on a stream of its own
   const belt = buildNorthBelt({ ...env, rng: makeRng(opts.seed * 5303 + 71) }, sprites, edge, spaceport);
   // a second staff car park and lawns with trees out west, on a stream of its own
@@ -225,7 +227,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   more.push(west.ground);
   if (site) more.push(site.ground);
   const onLawns = [south.ground, lamps.ground];
-  if (track && loop && diner && parking && farm) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground, farm.ground);
+  if (track && loop && diner && parking && farm && pond) onLawns.push(track.ground, loop.ground, diner.ground, parking.ground, farm.ground, pond.ground);
   const ground = groundPainter(pal, lot, outskirts, east, more, onLawns, spaceport);
 
   const update = (dt: number) => {

@@ -119,7 +119,8 @@ any other React setup.
   and runs up the sand. At the edges of wide views, a roadster test track in the west field where the factory tries its roadsters out, a long loop
   whose ends run off the view, where roadsters lift on their thrusters and roll, corkscrew or spin through the air
   over a flip zone, round the glass pavilion moved onto its infield; a Loop tunnel that the staff car park's cars slide into and out of; a
-  Megapack farm with its substation on the strip south of the construction site; and by the factory road a mini Tesla Diner, all glass
+  Megapack farm with its substation on the strip south of the construction site; the staff park's lake, moved into
+  the park south of the street; and by the factory road a mini Tesla Diner, all glass
   at street level with people inside, under brushed steel, its canopy lit white underneath and ringed with red neon, a glowing crown on top, and a terrace where staff sit under parasols and Optimus serve, with a small car park beside it.
   Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
