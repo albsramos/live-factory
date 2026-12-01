@@ -1,10 +1,11 @@
 // How the Tesla Diner (diner.ts) is drawn, after the real one: a round building in brushed steel. The ground floor is
-// all glass, the room and its counter showing through, warm inside at night. Over it a thick canopy whose underside is one wide band of
-// white light, with two thin red neon lines round its fascia. On the canopy, a deck behind a glass balustrade with
-// people standing at it, and over the deck a floating crown: a glowing drum ringed by two stacked steel bands.
+// all glass, the room inside showing through, warm at night. Over it a thick canopy whose underside is one wide band of
+// white light, with two thin red neon lines round its fascia. On the canopy, a deck behind a glass balustrade, and
+// over the deck a floating crown: a glowing drum ringed by two stacked steel bands.
 //
-// It is two items: `lower` (the ground floor, the canopy, and the deck's back half) and `upper` (the crown, then the
-// deck's front half over it), so that the crown hides the back of the deck and the front of the deck stands before it.
+// It is three items: the ground floor (`room`, baked, with the people inside and then the near `pane` drawn live over
+// it by dinerInside.ts), the `canopy` with the deck's back half on it, and the crown (`upper`) with the deck's front
+// half before it, so that the crown hides the back of the deck and the front of the deck stands before it.
 
 import { C } from '../core';
 import type { Ctx, R } from '../draw';
@@ -14,6 +15,8 @@ import type { Palette } from '../palette';
 export const DRUM = { x: 25, y: 157, glass: 6.2, canopy: 7.6, rail: 7.25, crown: 5.6, core: 4.4, top: 4.9 };
 const Z = { canopy: 3.4, deck: 4.9, rail: 5.9, ring: 6.6, ring1: 7.3, cap: 7.6, cap1: 8.2 };
 export const DRUM_H = Z.cap1;
+/** the glass ground floor's height, up to the canopy */
+export const GLASS_H = Z.canopy;
 
 const X = (DRUM.x - DRUM.y) * C;
 const Y = (z: number) => (DRUM.x + DRUM.y) * 0.5 - z;
@@ -76,20 +79,6 @@ function rail(ctx: Ctx, pal: Palette, front: boolean) {
   ctx.stroke();
 }
 
-/** People standing at the deck's balustrade, along the front half or the back. */
-function people(ctx: Ctx, pal: Palette, front: boolean) {
-  ctx.fillStyle = pal.diner.figure;
-  for (let i = 0; i < 7; i++) {
-    const t = (front ? 0.35 : Math.PI + 0.5) + i * 0.4 + (i % 3) * 0.07;
-    const px = X + A(6.6) * Math.cos(t), py = Y(Z.deck) + B(6.6) * Math.sin(t);
-    const h = 1.25 + (i % 2) * 0.15;
-    ctx.fillRect(px - 0.14, py - h + 0.26, 0.28, h - 0.26);
-    ctx.beginPath();
-    ctx.arc(px, py - h + 0.08, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
 /** The outline of a drum's side from z0 up to z1, as a path. */
 function side(ctx: Ctx, r: number, z0: number, z1: number) {
   ctx.beginPath();
@@ -113,41 +102,41 @@ function mullions(ctx: Ctx, rad: number, a0: number, a1: number, color: string, 
   ctx.stroke();
 }
 
-/**
- * The ground floor, all glass: the room inside (light by day, warm at night) with the far side's mullions and people
- * at tables along the window showing through, then the near pane's tint, sky reflected across it in slanting streaks,
- * its slender mullions and a thin steel sill.
- */
-function glassFloor(r: R, pal: Palette) {
+/** The glass ground floor's outline: the clip for what is seen through it. */
+export function glassShape(ctx: Ctx) {
+  side(ctx, DRUM.glass, 0, Z.canopy);
+}
+
+/** The room inside the glass ground floor, light by day and glowing warm at night, the far side's mullions showing. */
+export function room(r: R, pal: Palette) {
   const ctx = r.ctx, k = pal.diner, g0 = DRUM.glass;
   const [top, bottom] = r.night ? k.insideNight : k.inside;
-  const room = ctx.createLinearGradient(0, Y(Z.canopy), 0, Y(0) + B(g0));
-  room.addColorStop(0, top);
-  room.addColorStop(1, bottom);
-  side(ctx, g0, 0, Z.canopy);
-  ctx.fillStyle = room;
+  const fill = ctx.createLinearGradient(0, Y(Z.canopy), 0, Y(0) + B(g0));
+  fill.addColorStop(0, top);
+  fill.addColorStop(1, bottom);
+  ctx.save();
   if (r.night) {
-    ctx.save();
     ctx.shadowColor = top;
     ctx.shadowBlur = r.scale * 1.6;
-    ctx.fill();
-    ctx.restore();
-  } else ctx.fill();
-  ctx.save();
-  side(ctx, g0, 0, Z.canopy);
-  ctx.clip();
-  // the far side, seen through the near pane
-  mullions(ctx, g0, Math.PI + 0.15, Math.PI * 2, k.far, 0.05);
-  // people at tables along the window
-  ctx.fillStyle = k.figure;
-  for (let i = 0; i < 9; i++) {
-    const t = 0.35 + i * 0.3 + (i % 2) * 0.06, px = X + A(5.1) * Math.cos(t), py = Y(0) + B(5.1) * Math.sin(t);
-    ctx.fillRect(px - 0.17, py - 1.2, 0.34, 0.9);
-    ctx.beginPath();
-    ctx.arc(px, py - 1.35, 0.17, 0, Math.PI * 2);
-    ctx.fill();
   }
-  // the near pane: a light tint, and the sky reflected across it in slanting streaks
+  glassShape(ctx);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  glassShape(ctx);
+  ctx.clip();
+  mullions(ctx, g0, Math.PI + 0.15, Math.PI * 2, k.far, 0.05);
+  ctx.restore();
+}
+
+/** The near pane, over the room and the people in it: a light tint, the sky reflected across it in slanting streaks,
+ * slender mullions and a thin steel sill. */
+export function pane(r: R, pal: Palette) {
+  const ctx = r.ctx, k = pal.diner, g0 = DRUM.glass;
+  ctx.save();
+  glassShape(ctx);
+  ctx.clip();
   const tint = ctx.createLinearGradient(X - A(g0), 0, X + A(g0), 0);
   tint.addColorStop(0, k.tint[0]);
   tint.addColorStop(0.5, k.tint[1]);
@@ -166,21 +155,18 @@ function glassFloor(r: R, pal: Palette) {
   }
   ctx.restore();
   mullions(ctx, g0, 0.15, Math.PI, k.steel[0], 0.07);
-  // a thin steel sill round its foot
   drum(ctx, g0 + 0.04, 0, 0.18, steel(ctx, pal, g0));
 }
 
-export function lower(r: R, pal: Palette) {
+/** The canopy over the ground floor, and the deck's back half on it. */
+export function canopy(r: R, pal: Palette) {
   const ctx = r.ctx, k = pal.diner;
-  glassFloor(r, pal);
-  // the canopy: its fascia in steel, the band of white light along its underside, two red neon lines round it
+  // its fascia in steel, the band of white light along its underside, two red neon lines round it
   drum(ctx, DRUM.canopy, Z.canopy, Z.deck, steel(ctx, pal, DRUM.canopy), k.steel[1]);
   line(r, DRUM.canopy - 0.05, Z.canopy + 0.12, k.band, 0.32, 1.4);
   line(r, DRUM.canopy + 0.01, Z.canopy + 0.75, k.red, 0.1, 0.5);
   line(r, DRUM.canopy + 0.01, Z.canopy + 1.08, k.red, 0.1, 0.5);
-  // the deck's back half
   rail(ctx, pal, false);
-  people(ctx, pal, false);
 }
 
 export function upper(r: R, pal: Palette) {
@@ -197,6 +183,5 @@ export function upper(r: R, pal: Palette) {
   drum(ctx, DRUM.core, Z.ring1, Z.cap, k.glow);
   drum(ctx, DRUM.top, Z.cap, Z.cap1, steel(ctx, pal, DRUM.top), k.steel[0]);
   // and the deck's front half, before it
-  people(ctx, pal, true);
   rail(ctx, pal, true);
 }

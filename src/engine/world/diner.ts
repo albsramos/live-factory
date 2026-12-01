@@ -1,19 +1,20 @@
 // With the launch site (the `spaceport` option), a mini Tesla Diner on the strip west of the factory road and south of
-// the staff car park, after the one in Hollywood: a round building in brushed steel with a glass ground floor, a
+// the staff car park, after the one in Hollywood: a round building in brushed steel on an all-glass ground floor with people inside, a
 // canopy lit white underneath and ringed with red neon, a deck behind glass, and a glowing crown on top. Beside it, by
 // the road, a terrace with tables under parasols where staff sit, and Optimus robots carrying orders out to them from
 // a serving counter. At night the glass glows warm, the bands glow and the terrace is lit. The rest of the strip is
 // lawn, so the edge of a wide view never shows bare ground.
 //
-// The drum (drawn in dinerDrum.ts) is two items, each in a box of its own: the ground floor with the canopy and the
-// deck's back half, and the crown with the deck's front half. Nothing walks inside either: the robots keep to the
-// terrace, outside the drum's box.
+// The drum (drawn in dinerDrum.ts) is three items, each in a box of its own: the glass ground floor, the canopy with the
+// deck's back half, and the crown with the deck's front half. The people inside the ground floor (dinerInside.ts) are
+// drawn from its live overlay, not sorted; the robots keep to the terrace, outside the drum's box.
 
 import type { Activity, Env } from '../activities/activity';
 import { Looper } from '../activities/looper';
 import { C } from '../core';
 import { box, type Ctx, type R } from '../draw';
-import { DRUM, DRUM_H, lower, upper } from './dinerDrum';
+import { canopy as canopyDeck, DRUM, DRUM_H, GLASS_H, room, upper } from './dinerDrum';
+import { DinerInside } from './dinerInside';
 import { arcPts, blobShadow, groundPoly, groundRect } from '../ground';
 import type { Palette } from '../palette';
 import { Walker } from '../people/walker';
@@ -52,8 +53,14 @@ function parasol(r: R, pal: Palette, x: number, y: number) {
 export function buildDiner(env: Env): { acts: Activity[]; ground(ctx: Ctx): void } {
   const { pal, statics: S, rng } = env;
   const { x, y, canopy, upper: ru } = DINER;
+  // the glass ground floor, with the people inside drawn live over the room; the canopy and the deck on it; the crown
+  const inside = new DinerInside(pal, Math.floor(rng() * 1e9));
+  const g = DRUM.glass;
+  const floor = new FnItem(x - g, y - g, 0, x + g, y + g, GLASS_H, (r) => room(r, pal), (ctx) => blobShadow(ctx, x, y, canopy, DRUM_H)).still();
+  floor.overlay = (r) => inside.draw(r);
   S.push(
-    new FnItem(x - canopy, y - canopy, 0, x + canopy, y + canopy, 6.6, (r) => lower(r, pal), (ctx) => blobShadow(ctx, x, y, canopy, DRUM_H)).still(),
+    floor,
+    new FnItem(x - canopy, y - canopy, GLASS_H, x + canopy, y + canopy, 6.6, (r) => canopyDeck(r, pal)).still(),
     new FnItem(x - ru, y - ru, 4.9, x + ru, y + ru, DRUM_H, (r) => upper(r, pal)).still(),
   );
   // the terrace: tables under parasols, staff at them, and the counter the robots serve from
@@ -117,7 +124,7 @@ export function buildDiner(env: Env): { acts: Activity[]; ground(ctx: Ctx): void
       ctx.restore();
     }
   };
-  return { acts, ground };
+  return { acts: [...acts, inside], ground };
 }
 
 /** Whether a tree at (x, y) would stand on the diner's plaza or terrace (it is cleared). */
