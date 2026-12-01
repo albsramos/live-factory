@@ -8,7 +8,7 @@ const times = (from: number, to: number) => Array.from({ length: Math.round((to 
 const screenY = (x: number, y: number, z: number) => (x + y) * 0.5 - z;
 
 describe('the launch site clock', () => {
-  it('launches every 20 seconds and lands a booster about 10 seconds after each launch', () => {
+  it('launches every 20 seconds and lands a booster about 24 seconds after each pad\'s own launch', () => {
     const launches: number[] = [], landings: number[] = [];
     const wasFlying = PAD_AT.map(() => false), wasDown = PAD_AT.map(() => false);
     for (const t of times(0, 180)) {
@@ -25,7 +25,10 @@ describe('the launch site clock', () => {
     const gaps = (a: number[]) => a.slice(1).map((v, i) => v - a[i]);
     expect(gaps(launches).every((g) => g === 20)).toBe(true);
     expect(gaps(landings).every((g) => g === 20)).toBe(true);
-    expect(landings.every((l) => launches.some((a) => l - a >= 10 && l - a <= 12))).toBe(true);
+    // each pad's booster comes back well after its rocket has gone (in the scene, 18 s on, landing at TOUCHDOWN)
+    expect(TOUCHDOWN).toBeGreaterThan(20);
+    // (the landings in the first seconds are boosters of rockets launched before the clock started)
+    expect(landings.filter((l) => l > TOUCHDOWN).every((l) => launches.some((a) => Math.abs(l - a - TOUCHDOWN) < 1))).toBe(true);
   });
 
   it('moves smoothly: every motion is continuous, and starts and stops gently', () => {
@@ -62,9 +65,10 @@ describe('the launch site clock', () => {
       expect(screenY(p.x, p.y, flightZ(9))).toBeLessThan(-45);
     }
     // and the booster drops in with its engine off
-    expect(padState(5.05).thrust).toBe(0);
-    // and well below the rocket that has just left the same pad, flame and all
-    for (let u = 5; u < 9; u += 0.1) expect(padState(u).z + 23.2 + 16).toBeLessThan(flightZ(u));
+    expect(padState(18.05).thrust).toBe(0);
+    // and only once the rocket that left the same pad is long gone
+    expect(padState(9).flight).toBe(-1);
+    expect(padState(17.9).rocket).toBe('none');
   });
 
   it('sets a booster down on its legs, gently, where the rocket it replaces stood', () => {
@@ -72,6 +76,14 @@ describe('the launch site clock', () => {
     expect(s.z).toBeCloseTo(STANCE, 5);
     expect(s.legs).toBe(1);
     expect(padState(TOUCHDOWN - 0.05).z - STANCE).toBeLessThan(0.05);
+  });
+
+  it('raises the rocket smoothly all the way: it only stands by itself once the arm has it upright', () => {
+    for (const u of times(54, 59.2)) {
+      const s = padState(u);
+      if (s.standing) expect(s.arm).toBeLessThan(1e-6);
+    }
+    expect(padState(58.5).standing).toBe(true);
   });
 
   it('keeps the transporter at the pad whenever the strongback is up', () => {

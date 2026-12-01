@@ -266,6 +266,8 @@ export class Scene {
       else it.draw(r);
       s.overlay?.(r);
     }
+    // what must stay in front of everything (only the launch site has any: its smoke)
+    this.world.over?.(r);
     if (this.fade && this.fadeT > 0) {
       const k = this.fadeT / FADE;
       ctx.setTransform(1, 0, 0, 1, 0, 0);

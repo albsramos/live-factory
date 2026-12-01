@@ -1,18 +1,18 @@
 // The launch site's clock: what each pad is doing at any moment, as pure functions of the time into its own
 // 60-second cycle. Each pad is a launch pad and a landing pad in one, and the three run a third of a cycle apart: a
-// launch every 20 seconds, and a booster landing every 20 seconds, 10 seconds after each launch.
+// launch every 20 seconds, and a booster landing every 20 seconds, each pad's about 24 seconds after its own launch
+// (time enough, in the scene, for the rocket to have gone up and its booster to come back).
 //
 // A pad's cycle, from lift-off (u = 0):
 //   0       the strongback, tilted back, lets go and the rocket climbs out of sight; the arm lays itself down
-//   5       a returning booster drops into view above the same pad (well below the rocket that just left it), grid
-//           fins out, and lights an engine to brake
-//   11.4    it touches down on its legs, among the hold-down posts
-//   12–15.5 the arm swings up to it, and holds it while its legs and fins fold (15.5–18)
-//   18      the arm lays it down, and the transporter rolls it up the glass tunnel and in through the factory's door
-//           (22.5–34.5), which shuts behind it (35–36)
-//   40      inside, out of sight, it has been given a new upper stage and fairing (the "head")
-//   42–54   the door opens (40.5–41.5), the transporter rolls the whole rocket back out to the pad, the door shuts
-//           (54.5–55.5) and the arm swings the rocket up (54–58.5)
+//   18      a returning booster drops into view above the same pad, grid fins out, and lights an engine to brake
+//   24.4    it touches down on its legs, among the hold-down posts
+//   25–28   the arm swings up to it, and holds it while its legs and fins fold (28–30)
+//   30–33.5 the arm lays it down, and the transporter rolls it up the glass tunnel and in through the factory's door
+//           (34–42), which shuts behind it (42.5–43.5)
+//   45      inside, out of sight, it has been given a new upper stage and fairing (the "head")
+//   46.5–54.5 the door opens (45.5–46.5), the transporter rolls the whole rocket back out to the pad, the door shuts
+//           (54.6–55.6) and the arm swings the rocket up (54.5–58.5); from there it stands on the posts
 //   59.2    the arm tilts back off it, the engines light (59.4), and at 60 it lifts off again.
 // Every move eases in and out (a quintic, so even the acceleration starts and ends at nothing): no jolts.
 
@@ -42,13 +42,13 @@ export const MOUNT_Z = STANCE;
 export const flightZ = (s: number) => MOUNT_Z + 1.3 * s * s + 0.8 * s * s * s;
 
 /** the landing: the booster drops into view, coasts down at 18 m/s, then brakes at 5 m/s² for 3.6 s */
-const DROP_AT = 5, COAST = 2.8, BURN = 3.6, V0 = 18;
+const DROP_AT = 18, COAST = 2.8, BURN = 3.6, V0 = 18;
 const BURN_Z = STANCE + (V0 * BURN) / 2;
 export const TOUCHDOWN = DROP_AT + COAST + BURN;
 /** the height a booster drops into view from (its base) */
 export const DROP_Z = BURN_Z + V0 * COAST;
 /** when the head is on and the booster becomes a whole rocket again, inside the factory with its door shut */
-export const MATED = 40;
+export const MATED = 45;
 
 export interface PadState {
   /** how far towards (and into) the assembly hall the transporter is: 0 at the pad … 1 parked in the hall */
@@ -67,19 +67,21 @@ export interface PadState {
   flight: number;
   /** the factory's door at the end of this pad's tunnel, 0 shut … 1 open */
   door: number;
+  /** the rocket stands upright on the posts by itself (the arm, upright too, may tilt back off it) */
+  standing: boolean;
 }
 
 export function padState(u: number): PadState {
-  const back = u < 22.5 ? 0 : u < 34.5 ? ease(u, 22.5, 34.5) : u < 42 ? 1 : 1 - ease(u, 42, 54);
+  const back = u < 34 ? 0 : u < 42 ? ease(u, 34, 42) : u < 46.5 ? 1 : 1 - ease(u, 46.5, 54.5);
   let arm: number;
   if (u < 0.6) arm = TILT;
   else if (u < 4.6) arm = TILT + (DOWN - TILT) * ease(u, 0.6, 4.6);
-  else if (u < 12) arm = DOWN;
-  else if (u < 15.5) arm = DOWN * (1 - ease(u, 12, 15.5));
-  else if (u < 18) arm = 0;
-  else if (u < 22.5) arm = DOWN * ease(u, 18, 22.5);
-  else if (u < 54) arm = DOWN;
-  else if (u < 58.5) arm = DOWN * (1 - ease(u, 54, 58.5));
+  else if (u < 25) arm = DOWN;
+  else if (u < 28) arm = DOWN * (1 - ease(u, 25, 28));
+  else if (u < 30) arm = 0;
+  else if (u < 33.5) arm = DOWN * ease(u, 30, 33.5);
+  else if (u < 54.5) arm = DOWN;
+  else if (u < 58.5) arm = DOWN * (1 - ease(u, 54.5, 58.5));
   else if (u < 59.2) arm = 0;
   else arm = TILT * ease(u, 59.2, 59.8);
 
@@ -89,14 +91,16 @@ export function padState(u: number): PadState {
   else if (u >= DROP_AT + COAST && u < TOUCHDOWN) {
     const s = u - DROP_AT - COAST;
     z = BURN_Z - V0 * s + (0.5 * V0 * s * s) / BURN;
-  } else if (u >= TOUCHDOWN && u < 15.5) z = STANCE;
-  const fold = 1 - ease(u, 15.5, 18);
+  } else if (u >= TOUCHDOWN && u < 28) z = STANCE;
+  const fold = 1 - ease(u, 28, 30);
   const legs = u < TOUCHDOWN - 1.8 ? 0 : u < TOUCHDOWN ? ease(u, TOUCHDOWN - 1.8, TOUCHDOWN - 0.2) : fold;
 
   const rocket = u < DROP_AT ? 'none' : u < MATED ? 'booster' : 'stack';
   const burning = u >= DROP_AT + COAST && u < TOUCHDOWN;
   const thrust = burning ? 1 : u >= 59.4 ? (u - 59.4) / 0.6 : 0;
   // open while the transporter goes in and comes out, shut while the head goes on
-  const door = u < 21.5 ? 0 : u < 22.5 ? ease(u, 21.5, 22.5) : u < 35 ? 1 : u < 36 ? 1 - ease(u, 35, 36) : u < 40.5 ? 0 : u < 41.5 ? ease(u, 40.5, 41.5) : u < 54.5 ? 1 : u < 55.5 ? 1 - ease(u, 54.5, 55.5) : 0;
-  return { back, arm, rocket, z, legs, fins: u < DROP_AT ? 0 : fold, thrust, flight: u < 9 ? u : -1, door };
+  const door = u < 33 ? 0 : u < 34 ? ease(u, 33, 34) : u < 42.5 ? 1 : u < 43.5 ? 1 - ease(u, 42.5, 43.5) : u < 45.5 ? 0 : u < 46.5 ? ease(u, 45.5, 46.5) : u < 54.6 ? 1 : u < 55.6 ? 1 - ease(u, 54.6, 55.6) : 0;
+  // once the arm has it upright, the rocket stands on the posts: the arm may then tilt back off it
+  const standing = rocket === 'stack' && u >= 58.5;
+  return { back, arm, rocket, z, legs, fins: u < DROP_AT ? 0 : fold, thrust, flight: u < 9 ? u : -1, door, standing };
 }

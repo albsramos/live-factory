@@ -6,7 +6,7 @@
 // inside the factory with the door shut.
 
 import { rr } from '../core';
-import type { Ctx } from '../draw';
+import type { Ctx, R } from '../draw';
 import { hullPath } from '../ground';
 import type { Item } from '../sort';
 import { Puffs } from '../traffic/exhaust';
@@ -100,7 +100,20 @@ export class Launches implements Activity {
   items(out: Item[]) {
     for (const u of this.pads) out.push(u);
     for (const f of this.flights) if (f) out.push(f);
-    for (const p of this.smoke) p.items(out);
+  }
+
+  private readonly puffs: Item[] = [];
+
+  /**
+   * The smoke, drawn over everything else once the scene's items are drawn (in the depth sort, puffs drifting past a
+   * lightning tower's tall box swapped in front of and behind it from frame to frame), back to front among itself.
+   */
+  over(r: R) {
+    const all = this.puffs;
+    all.length = 0;
+    for (const p of this.smoke) p.items(all);
+    all.sort((a, b) => a.x0 + a.y0 + a.z0 - (b.x0 + b.y0 + b.z0));
+    for (const p of all) p.draw(r);
   }
 
   shadows(ctx: Ctx) {

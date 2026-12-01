@@ -64,6 +64,8 @@ export interface World {
   lights(ctx: Ctx): void;
   /** what moves on the ground itself (the launch site's sea), drawn every frame over the cached ground, before the shadows */
   surface?(r: R): void;
+  /** drawn over everything else, after the depth-sorted items (the launch site's smoke) */
+  over?(r: R): void;
 }
 
 export interface WorldOptions {
@@ -230,6 +232,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   };
   // (only the launch site has a surface that moves: its sea)
   const surface = site ? (r: R) => site.surface(r) : undefined;
+  const over = site ? (r: R) => site.over(r) : undefined;
 
-  return { statics: S, casters, traffic, crowd, acts, ground, update, items, shadows, lights, surface };
+  return { statics: S, casters, traffic, crowd, acts, ground, update, items, shadows, lights, surface, over };
 }

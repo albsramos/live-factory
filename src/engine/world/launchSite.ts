@@ -44,6 +44,8 @@ export interface LaunchSite {
   lights(ctx: Ctx): void;
   /** the sea's surf, swash and glints, every frame */
   surface(r: R): void;
+  /** drawn over everything else: the launches' smoke */
+  over(r: R): void;
 }
 
 export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): LaunchSite {
@@ -119,5 +121,5 @@ export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): Launc
     ctx.stroke();
   };
 
-  return { acts: [launches, ...factory.acts], ground, lights: (ctx) => launches.lights(ctx), surface: coast.surface };
+  return { acts: [launches, ...factory.acts], ground, lights: (ctx) => launches.lights(ctx), surface: coast.surface, over: (r) => launches.over(r) };
 }
