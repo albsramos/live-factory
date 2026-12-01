@@ -28,28 +28,33 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   g.chain(aw.slice(4));
   // east side of the avenue; round the robotaxi bay, clear of the taper the cars pull in through and of the van's
   // nose swinging out as it turns in
-  const ae = [g.node(77.5, -120, true), g.node(77.5, 34.5), g.node(77.5, 40.5), g.node(77.5, 51.5), g.node(80.6, 55.5), g.node(81.0, 68, false, 0.4), g.node(80.6, 75.2, false, 0.4), g.node(77.8, 78.2), g.node(77.5, 81.5), g.node(77.5, 175, true)];
-  // either side of the charging hub's driveway
-  const hubSides = [g.node(77.8, 6.8, false, 0.5), g.node(77.8, 17.4, false, 0.5)];
-  // either side of the stretch the carrier depot's trailers sweep (activities/carrierDepot.ts), crossed as one
-  if (park) {
+  // (with the launch site, nobody walks the avenue's east side or the street's north side past it: too near the pads)
+  const site = !park;
+  const north = site ? [-1, -1, -1] : [g.node(77.5, -120, true), g.node(77.5, 34.5), g.node(77.5, 40.5)];
+  const ae = [...north, g.node(77.5, 51.5), g.node(80.6, 55.5), g.node(81.0, 68, false, 0.4), g.node(80.6, 75.2, false, 0.4), g.node(77.8, 78.2), g.node(77.5, 81.5), g.node(77.5, 175, true)];
+  if (!site) {
+    // either side of the charging hub's driveway
+    const hubSides = [g.node(77.8, 6.8, false, 0.5), g.node(77.8, 17.4, false, 0.5)];
+    // either side of the stretch the carrier depot's trailers sweep (activities/carrierDepot.ts), crossed as one
     const depot = [g.node(77.5, -67.4), g.node(77.5, -34.4)];
     g.link(ae[0], depot[0]);
     g.link(depot[0], depot[1], DC);
     g.link(depot[1], hubSides[0]);
-  } else g.link(ae[0], hubSides[0]);
-  g.link(hubSides[0], hubSides[1], outskirts.hubCrossing);
-  g.chain([hubSides[1], ae[1], ae[2]]);
+    g.link(hubSides[0], hubSides[1], outskirts.hubCrossing);
+    g.chain([hubSides[1], ae[1], ae[2]]);
+  }
   g.chain(ae.slice(3));
-  g.link(aw[2], ae[1], CW3);
+  if (!site) g.link(aw[2], ae[1], CW3);
   g.link(aw[6], ae[8], CW4);
   const sn = [g.node(42.5, 54), g.node(44.31, 47.25), g.node(49.25, 42.31), g.node(52.5, 41.1), g.node(56, 40.5), g.node(61, 40.5)];
   g.chain(sn);
   g.link(sn[5], aw[3]);
   // on east to the east road's pavements (eastSide.ts)
-  const sne = [g.node(86.5, 40.5), g.node(104, 40.5)];
-  g.link(ae[2], sne[0]);
-  g.chain(sne);
+  const sne = site ? null : [g.node(86.5, 40.5), g.node(104, 40.5)];
+  if (sne) {
+    g.link(ae[2], sne[0]);
+    g.chain(sne);
+  }
   // round the inside corner of the bend a step back from the kerb, clear of where the bay truck's trailer cuts
   // across it, then single file over the charging lot's entrance, between the trailer's sweep and a car waiting
   // inside the entrance
@@ -61,7 +66,7 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   const sse = [g.node(86.5, 51.5), g.node(90.5, 51.5), g.node(104, 51.5)];
   g.link(ae[3], sse[0]);
   g.chain(sse);
-  g.link(sne[0], sse[0], CW5);
+  if (sne) g.link(sne[0], sse[0], CW5);
   const fw1 = g.node(42.5, 64.5);
   g.link(sn[0], fw1);
   // down the factory road past the charging lot's way out
@@ -89,13 +94,13 @@ export function walkways(g: WalkGraph, z: RoadZones, outskirts: Outskirts, east:
   const houseWalk = [p[0], g.node(28.1, 66.2), g.node(29.9, 73.6), g.node(29.9, 80.4, true)];
   g.chain(houseWalk);
   // the car park's and the staff park's walks
-  const parkPath = outskirts.walks(g, houseWalk[2], sne[1]);
-  const eastRoad = east.walks(g, { north: sne[1], south: sse[2], park: parkPath?.end });
+  const parkPath = outskirts.walks(g, houseWalk[2], sne ? sne[1] : -1);
+  const eastRoad = east.walks(g, { north: sne ? sne[1] : -1, south: sse[2], park: parkPath?.end });
   const beltPark = belt.walks(g, { west: awBelt, eastRoad }, [NB2, NB]);
   // round the pond and up to the north belt
   if (park && parkPath) park.walks(g, parkPath.branch, beltPark);
   // the pavilion's door (not with the launch site, which has its land)
-  if (park) g.link(g.node(88.6, 38.8, true), sne[0]);
+  if (sne) g.link(g.node(88.6, 38.8, true), sne[0]);
   // round the west side of the house and along its garden
   const pk = [g.node(85.2, 54.0), g.node(85.2, 65.0), g.node(112, 65.6), g.node(128, 66), g.node(128, 125, true)];
   g.link(sse[0], pk[0]);

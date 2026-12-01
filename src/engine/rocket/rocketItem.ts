@@ -21,7 +21,8 @@ export interface FalconPose {
   /** 0 stowed … 1 deployed */
   legs: number;
   fins: number;
-  variant: 'stack' | 'booster';
+  /** the whole rocket, the booster alone, or its head alone (no legs or fins) */
+  variant: 'stack' | 'booster' | 'head';
   /** a returned booster, its skin streaked with soot */
   sooty: boolean;
 }
@@ -51,13 +52,17 @@ const NEAR: Mesh[] = [];
 /** Draw the rocket in its pose, in design space. */
 export function drawFalcon(r: R, pal: Palette, p: FalconPose) {
   const m = mats(pal, p.sooty);
+  const roll = p.tip === 0 ? undefined : p.tip;
+  if (p.variant === 'head') {
+    drawMesh(r, FALCON.head, p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
+    return;
+  }
   FAR.length = 0;
   NEAR.length = 0;
   for (let k = 0; k < 4; k++) {
     (facesCamera(p, LEG_DIRS[k][0], LEG_DIRS[k][1]) ? NEAR : FAR).push(legMesh(k, p.legs));
     (facesCamera(p, FIN_DIRS[k][0], FIN_DIRS[k][1]) ? NEAR : FAR).push(finMesh(k, p.fins));
   }
-  const roll = p.tip === 0 ? undefined : p.tip;
   for (const f of FAR) drawMesh(r, f, p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
   drawMesh(r, FALCON[p.variant], p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
   for (const f of NEAR) drawMesh(r, f, p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
@@ -77,11 +82,11 @@ export interface Box {
  * assumed to face along x (hx 1), so it tips over towards −y, which is how every rocket on the launch site moves.
  */
 export function growBox(b: Box, p: FalconPose) {
-  const h = p.variant === 'stack' ? STACK_H : BOOSTER_H;
-  const r = Math.max(p.variant === 'stack' ? FAIRING_R : BODY_R + 0.9, BODY_R + (SPAN - BODY_R) * p.legs);
+  const h = p.variant === 'booster' ? BOOSTER_H : STACK_H;
+  const r = p.variant === 'head' ? FAIRING_R : Math.max(p.variant === 'stack' ? FAIRING_R : BODY_R + 0.9, BODY_R + (SPAN - BODY_R) * p.legs);
   const c = Math.cos(p.tip), s = Math.sin(p.tip);
   // the axis from the base (with the bells below it) to the top, tipped over towards −y
-  for (const z of [-0.7, h]) {
+  for (const z of [p.variant === 'head' ? BOOSTER_H : -0.7, h]) {
     const y = p.y - z * s, zz = p.z + z * c;
     b.x0 = Math.min(b.x0, p.x - r);
     b.x1 = Math.max(b.x1, p.x + r);

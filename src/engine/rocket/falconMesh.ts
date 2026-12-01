@@ -69,13 +69,18 @@ function upper(b: MeshBuilder) {
   b.frustum(ring(rPrev), zPrev, ring(0.04), STACK_H, SLOT.white, SLOT.white);
 }
 
-function build(variant: 'stack' | 'booster'): Mesh {
+function build(variant: 'stack' | 'booster' | 'head'): Mesh {
   const b = new MeshBuilder();
-  engines(b);
-  booster(b);
-  if (variant === 'stack') upper(b);
+  if (variant !== 'head') {
+    engines(b);
+    booster(b);
+  }
+  if (variant !== 'booster') upper(b);
   return b.build();
 }
 
-/** The rocket's body without legs or fins, built once. */
-export const FALCON = { stack: build('stack'), booster: build('booster') };
+/**
+ * The rocket's body without legs or fins, built once: the whole stack, the booster alone, and the head alone (the
+ * second stage and fairing, in the same frame, so it is posed like the booster it goes onto).
+ */
+export const FALCON = { stack: build('stack'), booster: build('booster'), head: build('head') };

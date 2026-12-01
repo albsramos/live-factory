@@ -107,7 +107,8 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   streetFurniture(env, sprites, edge);
   // people chatting; robots join in on the streets, but the parks are for staff on their break
   chat(env, [[30.2, 56.0], [31.2, 57.2], [29.7, 57.6]]);
-  chat(env, [[90.2, 40.2], [91.2, 41.0]]);
+  // (not with the launch site: that corner is too near the pads)
+  if (!spaceport) chat(env, [[90.2, 40.2], [91.2, 41.0]]);
   chat(env, [[54.0, 56.4], [54.2, 57.6]]);
 
   // the scripted scenes
@@ -179,8 +180,9 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
 
   walkways(graph, zones, outskirts, east, south, belt, park);
   // walkers spend a while off screen on the long walks to and from the world's edges, so more of them
-  crowd.targetPeople = Math.round(32 * density);
-  crowd.targetRobots = Math.round(28 * density);
+  // (with the launch site, nobody walks east of the avenue north of the street, so a few more walk the rest of the town)
+  crowd.targetPeople = Math.round((spaceport ? 37 : 32) * density);
+  crowd.targetRobots = Math.round((spaceport ? 33 : 28) * density);
   for (let i = 0; i < crowd.targetPeople; i++) crowd.wanderer('person');
   for (let i = 0; i < crowd.targetRobots; i++) crowd.wanderer('robot');
   // however long the page stays open, the crowd never grows past half again its size
