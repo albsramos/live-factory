@@ -131,8 +131,13 @@
   down the east road and its westbound traffic comes up it, and the east road keeps only its routes south of the
   street (`spawner` with fewer cars). No one walks the east road's pavements or the bend.
   The staff car park's cars come and go by a Loop tunnel west of the service road's south end (`loopTunnel.ts`): they
-  spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them), and
-  the service road stops at the tunnel road. The test track's cars (`testTrack.ts`) are scripted, not traffic. The diner's people (`diner.ts`) sit or stand where
+  spawn and end underground, out of sight while in the tunnel (`Traffic.hidden`, which only skips drawing them, once
+  all of a car is deep enough in that the mouth's sides and top hide it; until then `Traffic.wrap` draws it clipped to
+  the portal), and the service road stops at the tunnel road. The test track's roadsters (`trackCars.ts`) are
+  scripted, not traffic, and keep to the track, flipping in the air over its east straight; its spectators sit still,
+  each on its own tier of the grandstand. The Megapack farm (`megapackFarm.ts`) is fenced between the factory road's
+  and the avenue's pavements (x 53.5 and 66.5), which keep their walkers; its one robot walks the service aisle (x 60),
+  clear of the cabinets either side. The diner's people (`diner.ts`) sit or stand where
   they are built; its two robots walk the terrace's aisle, outside the drum's boxes. Its small car park's cars stay (no
   routes), the nearest 0.9 m clear of the bay truck's trailer (x 35.1 at the closest); the staff car park's east walk
   (x 19.5), which would have run through the diner, is gone.

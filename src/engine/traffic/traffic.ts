@@ -46,11 +46,13 @@ export class Traffic {
 
   /** vehicles not to draw (out of sight in the launch site's Loop tunnel); they drive on as ever */
   hidden?: (v: Vehicle) => boolean;
+  /** what to sort and draw in place of a vehicle's item, if anything (the Loop tunnel clips one going in or out) */
+  wrap?: (it: Item) => Item;
 
   items(out: Item[]) {
     for (const v of this.vehicles) if (!this.hidden?.(v)) for (const it of v.items) {
       (it as VehicleItem).bounds();
-      out.push(it);
+      out.push(this.wrap ? this.wrap(it) : it);
     }
   }
 
