@@ -80,9 +80,9 @@ const SCRUB: number[][] = [];
     }
   };
   // along the street, south of the pads, and along the back of the beach
-  put(80.5, 31, 151, 37.4, 34, (x) => x < 128 || x > 142);
+  put(80.5, 31, 151, 37.4, 20, (x) => x < 128 || x > 142);
   // (clear of the ring road round the pads and its fence)
-  put(141, -22, 158, 37, 70, (x, y) => x < shoreAt(y) - 4.5 && !(x < 145.5 && y > 0 && y < 32));
+  put(141, -22, 158, 37, 42, (x, y) => x < shoreAt(y) - 4.5 && !(x < 145.5 && y > 0 && y < 32));
 }
 
 /** where the shore is, at a given y */
