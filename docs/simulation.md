@@ -106,17 +106,18 @@
   turning in there or pulling out isn't in the landing check's forecast, and once came down on one. The checks ignore a vehicle that is above another or above people.
 
 - The launch site (`spaceport`, `world/launchSite.ts`): nothing on it is traffic. `activities/launchTimeline.ts`
-  is its clock, pure functions of the time into each pad's and zone's 40-second cycle (the two pads half a cycle
-  apart, the zones 7 s behind them: a launch every 20 s and a landing every 20 s between them), with its own tests;
-  `launches.ts` runs it and `launchUnits.ts` draws each pad's or zone's transporter, mount, strongback and rocket as
-  one item. Rockets leave above the top of the world box (screen Y below −45, flame and all) and boosters drop in from
-  above it, engines off; a rocket goes onto a strongback, or comes off one, only inside a hangar whose door is shut.
-  `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the option on, the
-  depot's crossing of the avenue's east pavement, the staff park's paths and the pavilion's door are gone from the
-  walkway graph (the pavement runs straight from the avenue's north end to the hub's old driveway), and the east road
-  stops at the street: a T junction, its through traffic only the routes between the street and the road south of
-  it (`spawner` with fewer cars), and the street's north pavement running straight on east. Staff on the lawn and
-  round the booster on show keep the classic banner about as busy (68 people on average, against 65 without).
+  is its clock, pure functions of the time into each pad's 60-second cycle (the three pads a third of a cycle apart:
+  a launch every 20 s, and a landing on the same pad 11.4 s after each), every move eased with a quintic so nothing
+  jolts, with its own tests; `launches.ts` runs it and `launchUnits.ts` draws each pad's posts, transporter,
+  strongback, rocket, head and crane as one item. Rockets leave above the top of the world box (screen Y below −45,
+  flame and all) and boosters drop in from above it, engines off, well below the rocket that just left; everything
+  else moves in sight through the glass, and only the cranes and their heads come and go, through the production
+  building's doors. `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the
+  option on, nobody walks the avenue's east side or the street's north side east of the avenue (too near the pads):
+  the walkway graph loses them with the zebras onto them, the depot's crossing, the park paths and the pavilion's
+  door; the crowd's targets rise a little (37 people, 33 robots) to keep the classic banner busy (59 people on
+  average, against 65 without). The east road stops at the street: a T junction, its through traffic only the routes
+  between the street and the road south of it (`spawner` with fewer cars).
 
 ## People
 

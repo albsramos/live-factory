@@ -61,10 +61,11 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   pools of light into the ground layer; `launchSite.ts`, with the `spaceport` option, the launch site that takes the
   place of the staff park, the lake, the stunt pad, the carrier depot, the second compute hall, the pavilion, the
   charging hub off the avenue, and the east road north of the street with the office and hub beyond it (the builders
-  of those take the option and skip their part), on a random stream of its own: two pads with their hangars and
-  rails, two landing zones before a recovery hangar, the water tower, tanks, masts and a lawn of staff watching, and
-  in `launchExtras.ts` a flown booster on show by the avenue, propellant spheres and a tracking dish; what moves there
-  is `activities/launches.ts`; `farWest.ts` a second
+  of those take the option and skip their part), on a random stream of its own: three pads in a row, each a launch and
+  a landing pad, masts, the water tower; `rocketFactory.ts` the glass tunnels and glass assembly hall behind them
+  (`glassHall` with openings in its front wall and a clear roof, and `glassTunnel`), the production building and the
+  hall's refurbishment stands, heads and robots; `launchExtras.ts` the spheres, the dish and a flown booster on show;
+  what moves there is `activities/launches.ts`; `farWest.ts` a second
   staff car park west of the service road (every car stays, so it needs no routes) with someone walking between the
   cars, and lawns with trees west of the factory and south of both car parks. Ground hooks: `groundPainter` takes painters to run with the pads (`more`) and on top of the lawns
   (`onLawns`).
@@ -87,13 +88,13 @@ Every file stays under 300 lines; split by responsibility when one grows past th
 - `people/` `walker.ts` a person or robot following steps, `figure.ts` how they are drawn, `crowd.ts` the walkway
   graph and the crowd that wanders it.
 - `rocket/` the Falcon 9 at half scale and what handles it, for the launch site (the `spaceport` option):
-  `falconMesh.ts` the full stack and the booster alone, built from 16-sided frustums; `legsFins.ts` the four landing
+  `falconMesh.ts` the full stack, the booster alone and its head alone, built from 16-sided frustums; `legsFins.ts` the four landing
   legs (on the diagonals) and four grid fins, a mesh each per deploy step, cached; `rocketItem.ts` `drawFalcon`, which
   poses it standing, tipped or lying (a mesh roll about its base) and draws the legs and fins on the camera's side
   after the body, `growBox` and `aboutHinge` (where the base goes as the strongback turns it); `strongback.ts` the
   lattice arm, built in the rocket's frame so it is drawn in the same pose, and the transporter it rides on;
-  `hangar.ts` the roll-up doors and `clipToDoor`, which draws something half through a door in front of the hangar
-  but only through the opening; `plume.ts` the flame, drawn before the rocket from inside its skirt so the skirt's
+  `hangar.ts` the roll-up doors and `clipToDoor`, which draws something half through a door in front of the building
+  but only through the opening (the cranes coming out of the production building); `plume.ts` the flame, drawn before the rocket from inside its skirt so the skirt's
   round edge makes its top, and its glow at night. The dev lab shows the model sheet at
   `?gallery=rocket`.
 - `draw.ts` boxes and faces (`onWall` for an upright face at any angle), `mesh.ts` convex meshes (a mesh's `under`,

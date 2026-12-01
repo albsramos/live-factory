@@ -179,8 +179,7 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
 
   const walks = (g: WalkGraph, ends: { north: number; south: number; park?: number }) => {
     if (spaceport) {
-      // no road north of the street: its north pavement runs straight on east past the end of the road
-      g.chain([ends.north, g.node(WEST, 40.5), g.node(EAST, 40.5), g.node(230, 40.5, true)]);
+      // no road north of the street, and nobody on its north pavement: too near the launch pads
       const ws = [g.node(WEST, 51.5), g.node(WEST, 57.5), g.node(WEST, 175, true)];
       g.chain(ws);
       g.link(ends.south, ws[0]);

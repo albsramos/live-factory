@@ -10,7 +10,7 @@ import { MeshBuilder, type Mesh } from '../mesh';
 import { R, SLOT } from './falconMesh';
 
 /** deploy steps cached per leg and fin (0 stowed … STEPS deployed) */
-export const STEPS = 16;
+export const STEPS = 48;
 /** the grid fins point along l, w, −l and −w; the legs between them, on the diagonals, as on the real one (which also
  * leaves the −w side clear between two legs for the recovery strongback to come up to a landed booster) */
 const D = Math.SQRT1_2;

@@ -1,17 +1,15 @@
-// More of the launch site (launchSite.ts), on the land the `spaceport` option also takes: by the avenue, where the
-// pavilion and the charging hub stand without it, a flown booster on show, sooty, legs and grid fins out, on a low
-// plinth, with staff looking up at it; and east of where the east road stops at the street, a row of propellant
-// spheres and a tracking dish.
+// More of the launch site (launchSite.ts): east of the pads, by the street, a flown booster on show, sooty, legs and
+// grid fins out, on a low plinth; and where the east road ran north of the street, a row
+// of propellant spheres and a tracking dish.
 
 import type { Env } from '../activities/activity';
-import { C, rr } from '../core';
+import { C } from '../core';
 import { box, CLAY_EDGE, type R } from '../draw';
 import { blobShadow, rectShadow } from '../ground';
-import { Walker } from '../people/walker';
 import { BOOSTER_H } from '../rocket/falconMesh';
 import { STANCE } from '../rocket/legsFins';
 import { drawFalcon } from '../rocket/rocketItem';
-import { BoxItem, FnItem } from '../statics';
+import { FnItem } from '../statics';
 
 /** A sphere on short legs (a propellant tank) or on a tall frame (the water tower), drawn as a still item. */
 export function sphere(env: Env, x: number, y: number, rad: number, legs: number) {
@@ -46,11 +44,11 @@ export function sphere(env: Env, x: number, y: number, rad: number, legs: number
 }
 
 /** the booster on show: its axis, and the plinth's half width and height */
-const SHOW = { x: 90, y: 21, half: 5.6, h: 0.5 };
-const DISH = { x: 165, y: 14 };
+const SHOW = { x: 152, y: 27, half: 5.6, h: 0.5 };
+const DISH = { x: 170, y: 14 };
 
 export function buildLaunchExtras(env: Env, edge: string) {
-  const { pal, statics: S, rng } = env;
+  const { pal, statics: S } = env;
 
   const pose = { x: SHOW.x, y: SHOW.y, z: SHOW.h + STANCE, hx: 1, hy: 0, tip: 0, legs: 1, fins: 1, variant: 'booster' as const, sooty: true };
   const show = (r: R) => {
@@ -63,17 +61,8 @@ export function buildLaunchExtras(env: Env, edge: string) {
       rectShadow(ctx, SHOW.x, SHOW.y, 1, 0, 0.9, 0.9, BOOSTER_H, pose.z),
     ).still(),
   );
-  // benches facing it, and staff standing about looking up
-  for (const [bx, by] of [[83.2, 31.5], [93.4, 31.5]]) S.push(new BoxItem(bx, by, 0, bx + 1.8, by + 0.5, 0.45, pal.white, { edge }));
-  for (const [x, y, stance] of [[83.8, 31.75, 'sit'], [94.0, 31.75, 'sit'], [94.8, 31.75, 'sit'], [87.4, 30.2, 'stand'], [88.2, 30.6, 'stand'], [97.6, 26.6, 'stand'], [98.3, 25.9, 'stand'], [82.4, 15.5, 'stand']] as const) {
-    const w = new Walker('person', pal, rng, x, y);
-    w.stance = stance;
-    w.face(SHOW.x - x + rr(rng, -1, 1), SHOW.y - y);
-    env.crowd.add(w);
-  }
-
-  // propellant spheres in a row, east of the end of the east road
-  for (const [x, y] of [[147, 11], [151, 7], [155, 3], [159, -1]]) sphere(env, x, y, 2.1, 1.8);
+  // propellant spheres in a row, east of the pads
+  for (const [x, y] of [[148, 5], [152, 1], [156, -3], [160, -7]]) sphere(env, x, y, 2.1, 1.8);
 
   // the tracking dish: a pedestal, a yoke and a dish tipped up towards the sky in the south-west
   const dish = (r: R) => {

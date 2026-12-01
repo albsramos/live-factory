@@ -19,6 +19,12 @@ export interface GlassHall {
   isAttached?: boolean;
   /** heights of the frame's horizontal rails across the glass; one transom at 62% of the height by default */
   rails?: number[];
+  /** openings in the front (+y) wall, from the ground up to `h` (the launch site's rails run through them) */
+  openings?: { x0: number; x1: number; h: number }[];
+  /** no back (−y) wall: the hall leans on a building there */
+  isOpenBack?: boolean;
+  /** a clear glass roof rather than a frosted one, so what is inside shows from above; and no cyan glow at the sills */
+  isClear?: boolean;
 }
 
 /** mullion spacing on the walls and beam spacing on the roof, and the wall and roof thickness */
@@ -27,24 +33,50 @@ const BAY = 1.6, BEAM = 2.4, T = 0.06, ROOF = 0.14;
 export function glassHall(pal: Palette, g: GlassHall): FnItem[] {
   const { x0, y0, x1, y1, h } = g;
   const items: FnItem[] = [];
-  const f: Frame = { rails: g.rails ?? [h * 0.62], head: g.isAttached ? 0.5 : 0.16 };
+  const f: Frame = { rails: g.rails ?? [h * 0.62], head: g.isAttached ? 0.5 : 0.16, glow: !g.isClear };
   // the walls rise to the top of the roof, so its edge is closed (the roof's glass sits on them)
   const H = h + ROOF;
   // the back walls first: we see them from inside, through the front glass, so only faintly
-  items.push(new FnItem(x0, y0 - T, 0, x1, y0, H, (r) => onFaceY(r, x0, x1, y0, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, true, f))).still());
+  if (!g.isOpenBack) items.push(new FnItem(x0, y0 - T, 0, x1, y0, H, (r) => onFaceY(r, x0, x1, y0, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, true, f))).still());
   if (!g.isAttached) items.push(new FnItem(x0 - T, y0, 0, x0, y1, H, (r) => onFaceX(r, x0, y0, y1, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, true, f))).still());
   // the front walls, facing the camera
   items.push(new FnItem(x1, y0, 0, x1 + T, y1 + T, H, (r) => onFaceX(r, x1 + T, y0, y1 + T, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, false, f))).still());
-  items.push(new FnItem(x0, y1, 0, x1, y1 + T, H, (r) => onFaceY(r, x0, x1, y1 + T, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, false, f))).still());
+  // (in pieces either side of any openings, each opening with a glass lintel over it: thin items of their own, so
+  // whatever passes through an opening sorts clear of them)
+  const front = (a: number, b: number, z0: number) =>
+    items.push(new FnItem(a, y1, z0, b, y1 + T, H, (r) => onFaceY(r, a, b, y1 + T, H, (c, w) => pane(r, pal, c, w, H - z0, pal.factory.left, false, f))).still());
+  let at = x0;
+  for (const o of [...(g.openings ?? [])].sort((p, q) => p.x0 - q.x0)) {
+    if (o.x0 > at) front(at, o.x0, 0);
+    front(o.x0, o.x1, o.h);
+    at = o.x1;
+  }
+  if (at < x1) front(at, x1, 0);
   // the roof
-  items.push(new FnItem(x0, y0, h, x1 + T, y1 + T, h + ROOF, (r) => roof(r, pal, x0, y0, x1 + T - x0, y1 + T - y0, h + ROOF, !!g.isAttached)).still());
+  items.push(new FnItem(x0, y0, h, x1 + T, y1 + T, h + ROOF, (r) => roof(r, pal, x0, y0, x1 + T - x0, y1 + T - y0, h + ROOF, !!g.isAttached, !!g.isClear)).still());
   return items;
 }
 
-/** Where a wall's frame has rails (heights from the ground) and how deep its head band is. */
+/**
+ * A glass tunnel open at both ends, running along y: its two side walls and a clear roof (the launch site's, from
+ * the pads' rails to the assembly hall).
+ */
+export function glassTunnel(pal: Palette, t: { x0: number; y0: number; x1: number; y1: number; h: number }): FnItem[] {
+  const { x0, y0, x1, y1, h } = t;
+  const H = h + ROOF;
+  const f: Frame = { rails: [h * 0.62], head: 0.16, glow: false };
+  return [
+    new FnItem(x0 - T, y0, 0, x0, y1, H, (r) => onFaceX(r, x0, y0, y1, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, true, f))).still(),
+    new FnItem(x1, y0, 0, x1 + T, y1, H, (r) => onFaceX(r, x1 + T, y0, y1, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, false, f))).still(),
+    new FnItem(x0, y0, h, x1 + T, y1, H, (r) => roof(r, pal, x0, y0, x1 + T - x0, y1 - y0, H, false, true)).still(),
+  ];
+}
+
+/** Where a wall's frame has rails (heights from the ground), how deep its head band is, and whether its sill glows. */
 interface Frame {
   rails: number[];
   head: number;
+  glow: boolean;
 }
 
 /** A glass wall w wide and h high: a light tint, mullions every BAY, rails across, and a frame round it. */
@@ -78,13 +110,15 @@ function pane(r: R, pal: Palette, c: Ctx, w: number, h: number, frame: string, i
   }
   c.stroke();
   // the compute's cyan light, caught in the foot of the glass: brightest at the sill, fading up the first metre
-  c.fillStyle = pal.glow;
-  for (let k = 0; k < 4; k++) {
-    c.globalAlpha = (isBack ? 0.06 : 0.16) * (1 - k / 4);
-    c.fillRect(0, h - 0.12 - (k + 1) * 0.25, w, 0.25);
+  if (f.glow) {
+    c.fillStyle = pal.glow;
+    for (let k = 0; k < 4; k++) {
+      c.globalAlpha = (isBack ? 0.06 : 0.16) * (1 - k / 4);
+      c.fillRect(0, h - 0.12 - (k + 1) * 0.25, w, 0.25);
+    }
+    c.globalAlpha = isBack ? 0.15 : 0.55;
+    c.fillRect(0, h - 0.2, w, 0.08);
   }
-  c.globalAlpha = isBack ? 0.15 : 0.55;
-  c.fillRect(0, h - 0.2, w, 0.08);
   c.globalAlpha = isBack ? 0.5 : 1;
   // the head and the sill, and the posts at the ends
   c.fillStyle = frame;
@@ -100,9 +134,10 @@ function pane(r: R, pal: Palette, c: Ctx, w: number, h: number, frame: string, i
  * factory it is clear along the factory's wall, so the view into the factory stays sharp, and frosts
  * over the next 8 m.
  */
-function roof(r: R, pal: Palette, x0: number, y0: number, w: number, d: number, z: number, isAttached: boolean) {
+function roof(r: R, pal: Palette, x0: number, y0: number, w: number, d: number, z: number, isAttached: boolean, isClear = false) {
   onTop(r, x0, y0, z, (c) => {
-    if (isAttached) {
+    if (isClear) c.fillStyle = pal.hallGlass;
+    else if (isAttached) {
       const g = c.createLinearGradient(0, 0, 8, 0);
       g.addColorStop(0, pal.hallGlass);
       g.addColorStop(1, pal.hallRoof);
