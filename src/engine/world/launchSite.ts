@@ -3,8 +3,8 @@
 // each a launch pad and a landing pad at once: a concrete circle with a ring and a cross, four hold-down posts at its
 // centre and a flame trench out to the east. From each, rails run north up a glass tunnel into the assembly hall
 // (rocketFactory.ts). A lightning mast at each pad's back corner, the water tower behind the pads, and east of them
-// the propellant spheres, the tracking dish and a flown booster on show (launchExtras.ts). The ground is bare, save a
-// strip of lawn along the street; no one goes there or along the pavement past it (too near the pads). What moves is activities/launches.ts; the layout is here,
+// the propellant spheres and the tracking dish (launchExtras.ts). The ground is bare, and no one walks the pavement
+// past it (too near the pads); only Optimus robots, well away from the pads, look after the site. What moves is activities/launches.ts; the layout is here,
 // on a random stream of its own.
 
 import type { Activity, Env } from '../activities/activity';
@@ -13,14 +13,12 @@ import { PADS } from '../activities/launchTimeline';
 import type { Ctx } from '../draw';
 import { arcPts, groundPoly, groundRect, lineW } from '../ground';
 import type { Sprites } from '../sprites';
-import { BoxItem, TreeItem } from '../statics';
+import { BoxItem } from '../statics';
 import { buildLaunchExtras, sphere } from './launchExtras';
 import { buildRocketFactory, HALL, PARK_Y } from './rocketFactory';
 
 /** each pad's concrete circle */
 const PAD_R = 7;
-/** the lawn along the street */
-const LAWN_Y = 30;
 
 export interface LaunchSite {
   acts: Activity[];
@@ -41,20 +39,11 @@ export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): Launc
   // the water tower, behind the pads between the second and third lanes
   sphere(env, 120, -10, 2.3, 13);
 
-  // the lawn along the street, with a few trees: nobody stands or walks there, this near the pads (walkways.ts)
-  for (const [x, y, k, s] of [[86, 34, 'tree', 1], [101, 36.5, 'small', 0.9], [139, 32, 'tree2', 0.95]] as const) {
-    S.push(new TreeItem(sprites, x, y, k, s, 210 + x));
-  }
 
   buildLaunchExtras(env, edge);
-  const launches = new Launches(env, PARK_Y, factory.prod);
+  const launches = new Launches(env, PARK_Y, factory.factory);
 
   const ground = (ctx: Ctx) => {
-    // bare ground, but for the lawn along the street
-    ctx.fillStyle = pal.lawn;
-    ctx.beginPath();
-    groundRect(ctx, 79.6, LAWN_Y, 186, 38.2);
-    ctx.fill();
     // the pads, and the rails' beds from each up to its tunnel
     ctx.fillStyle = pal.pad;
     ctx.beginPath();
@@ -63,7 +52,6 @@ export function buildLaunchSite(env: Env, sprites: Sprites, edge: string): Launc
       groundRect(ctx, p.x - 2.6, HALL.y1, p.x + 2.6, p.y);
     }
     ctx.fill();
-    factory.ground(ctx);
     // the flame trenches, out from under each pad's centre towards the east
     ctx.fillStyle = pal.dark.right;
     ctx.beginPath();

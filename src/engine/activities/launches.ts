@@ -1,9 +1,9 @@
 // The launch site's activity: runs the clock (launchTimeline.ts) for the three pads, poses their transporters,
-// strongbacks, rockets and cranes (launchUnits.ts), and makes the smoke: the cloud out of the flame trench at lift-off,
-// the trail a climbing rocket leaves, the vapour venting off a rocket waiting on the pad, and the dust a booster's
-// engine raises as it lands. Rockets leave above the top of the world and boosters drop in from there; in between,
-// everything moves in plain sight through the glass tunnels and the assembly hall, and only the cranes and the
-// heads they carry come and go, through a door into the production building.
+// strongbacks and rockets (launchUnits.ts), opens and shuts the factory's doors, and makes the smoke: the cloud out of
+// the flame trench at lift-off, the trail a climbing rocket leaves, the vapour venting off a rocket waiting on the
+// pad, and the dust a booster's engine raises as it lands. Rockets leave above the top of the world and boosters drop
+// in from there; in between, everything moves in sight up the glass tunnels, and a booster is only given its head
+// inside the factory with the door shut.
 
 import { rr } from '../core';
 import type { Ctx } from '../draw';
@@ -32,12 +32,12 @@ export class Launches implements Activity {
   private readonly smoke: Puffs[];
   private readonly due: number[] = PADS.flatMap(() => [0, 0, 0, 0, 0]);
 
-  /** `parkY`: where the hinges stop in the assembly hall; `prod`: the production building, with a door per pad */
-  constructor(private readonly env: Env, parkY: number, prod: Hangar) {
+  /** `parkY`: where the hinges stop in the factory; `factory`: the factory, with a door per pad */
+  constructor(private readonly env: Env, parkY: number, factory: Hangar) {
     const { pal } = env;
     const up = HINGE_Z - STANCE;
     const arm = ARMS.stack(up);
-    this.pads = PADS.map((p, i) => new Unit(pal, p.x, p.y, parkY, prod, i, arm, up));
+    this.pads = PADS.map((p, i) => new Unit(pal, p.x, p.y, parkY, factory, i, arm, up));
     this.smoke = PADS.map(() => new Puffs(pal));
   }
 
@@ -55,7 +55,7 @@ export class Launches implements Activity {
     this.pads.forEach((unit, i) => {
       const u = cycle(this.t, PAD_AT[i]);
       const s = padState(u);
-      unit.prod.open[i] = s.door;
+      unit.factory.open[i] = s.door;
       unit.place(s);
       const puff = this.smoke[i].emit;
       const { x, y } = unit;

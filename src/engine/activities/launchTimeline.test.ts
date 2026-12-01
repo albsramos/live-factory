@@ -42,19 +42,17 @@ describe('the launch site clock', () => {
     expect(1 - ease(0.999, 0, 1)).toBeLessThan(1e-7);
   });
 
-  it('only swaps a booster for a whole rocket inside the hall, once the head is on', () => {
-    expect(padState(MATED - STEP).head).toBeLessThan(0.01);
+  it('only swaps a booster for a whole rocket inside the factory, behind its shut door', () => {
     expect(padState(MATED).rocket).toBe('stack');
     expect(padState(MATED).back).toBe(1);
+    expect(padState(MATED).door).toBe(0);
   });
 
-  it('keeps the crane and the head in the production building while its door is shut', () => {
+  it('opens the factory door whenever the transporter is in the tunnel, and shuts it once it is out', () => {
     for (const u of times(0, PERIOD)) {
       const s = padState(u);
-      if (s.door === 0) {
-        expect(s.head).toBe(-1);
-        expect(s.crane).toBe(-1);
-      }
+      if (s.back > 0 && s.back < 1) expect(s.door).toBe(1);
+      if (s.door === 0) expect(s.back === 0 || s.back === 1).toBe(true);
     }
   });
 

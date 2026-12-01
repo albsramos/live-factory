@@ -109,13 +109,13 @@ any other React setup.
 - **A launch site, if you ask for one** (`isSpaceport`): east of the avenue, the staff park, the stunt pad, the
   carrier depot, the second compute hall, the pavilion and the charging hub give way, and the east road stops at the
   street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off in a
-  cloud out of its flame trench and climbs out of sight on a trail of smoke, and 10 seconds later a sooty booster
-  drops back onto the same pad with its grid fins out, brakes on one engine, swings its four legs down and lands in a
-  ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into a glass assembly hall, where an
-  overhead crane brings a new second stage and fairing out of the production building behind and slides them on;
-  then the whole rocket rolls back out and is swung upright for the next launch. Inside the hall a flown booster is
-  refurbished on stands and Optimus robots work. East of the pads, propellant spheres, a tracking dish and a flown
-  booster on show; no one walks near the pads.
+  cloud out of its flame trench and climbs out of sight on a trail of smoke, and about 11 seconds later a sooty
+  booster drops back onto the same pad with its grid fins out, brakes on one engine, swings its four legs down and
+  lands in a ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into the rocket factory,
+  a long white ribbed hall with a glass ribbon along its top and a tall high bay behind; behind its shut door it gets
+  a new second stage and fairing, and the whole rocket rolls back out and is swung upright for the next launch.
+  Optimus robots tend the water tower, the propellant spheres, the tracking dish and the factory front, all well away
+  from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter
   when a car brakes or waits.

@@ -8,10 +8,11 @@
 //           fins out, and lights an engine to brake
 //   11.4    it touches down on its legs, among the hold-down posts
 //   12–15.5 the arm swings up to it, and holds it while its legs and fins fold (15.5–18)
-//   18      the arm lays it down, and the transporter rolls it up the glass tunnel into the assembly hall (22.5–34.5)
-//   35–40   in the hall an overhead crane brings a new upper stage and fairing (the "head") out of the production
-//           building behind and slides it onto the booster; the crane goes back in (40.5–44.5)
-//   42–54   the transporter rolls the whole rocket back out to the pad, and the arm swings it up (54–58.5)
+//   18      the arm lays it down, and the transporter rolls it up the glass tunnel and in through the factory's door
+//           (22.5–34.5), which shuts behind it (35–36)
+//   40      inside, out of sight, it has been given a new upper stage and fairing (the "head")
+//   42–54   the door opens (40.5–41.5), the transporter rolls the whole rocket back out to the pad, the door shuts
+//           (54.5–55.5) and the arm swings the rocket up (54–58.5)
 //   59.2    the arm tilts back off it, the engines light (59.4), and at 60 it lifts off again.
 // Every move eases in and out (a quintic, so even the acceleration starts and ends at nothing): no jolts.
 
@@ -46,7 +47,7 @@ const BURN_Z = STANCE + (V0 * BURN) / 2;
 export const TOUCHDOWN = DROP_AT + COAST + BURN;
 /** the height a booster drops into view from (its base) */
 export const DROP_Z = BURN_Z + V0 * COAST;
-/** when the head is on and the booster becomes a whole rocket again */
+/** when the head is on and the booster becomes a whole rocket again, inside the factory with its door shut */
 export const MATED = 40;
 
 export interface PadState {
@@ -64,16 +65,9 @@ export interface PadState {
   thrust: number;
   /** seconds since lift-off while the rocket is in flight, or −1 */
   flight: number;
-  /** how far (m) the head still is from the booster's top, on the crane; −1 while it is out of the way */
-  head: number;
-  /** where the crane is, as that same distance, empty, going back (−1 while it is in the production building) */
-  crane: number;
-  /** the production building's door for this lane, 0 shut … 1 open */
+  /** the factory's door at the end of this pad's tunnel, 0 shut … 1 open */
   door: number;
 }
-
-/** the head and the crane start and end this far from the booster's top: inside the production building */
-export const HEAD_FAR = 19;
 
 export function padState(u: number): PadState {
   const back = u < 22.5 ? 0 : u < 34.5 ? ease(u, 22.5, 34.5) : u < 42 ? 1 : 1 - ease(u, 42, 54);
@@ -102,8 +96,7 @@ export function padState(u: number): PadState {
   const rocket = u < DROP_AT ? 'none' : u < MATED ? 'booster' : 'stack';
   const burning = u >= DROP_AT + COAST && u < TOUCHDOWN;
   const thrust = burning ? 1 : u >= 59.4 ? (u - 59.4) / 0.6 : 0;
-  const head = u >= 35 && u < MATED ? HEAD_FAR * (1 - ease(u, 35, MATED)) : -1;
-  const crane = head >= 0 ? head : u >= 40.5 && u < 44.5 ? HEAD_FAR * ease(u, 40.5, 44.5) : u >= MATED && u < 40.5 ? 0 : -1;
-  const door = u < 33.5 ? 0 : u < 35 ? ease(u, 33.5, 35) : u < 44.5 ? 1 : u < 46 ? 1 - ease(u, 44.5, 46) : 0;
-  return { back, arm, rocket, z, legs, fins: u < DROP_AT ? 0 : fold, thrust, flight: u < 9 ? u : -1, head, crane, door };
+  // open while the transporter goes in and comes out, shut while the head goes on
+  const door = u < 21.5 ? 0 : u < 22.5 ? ease(u, 21.5, 22.5) : u < 35 ? 1 : u < 36 ? 1 - ease(u, 35, 36) : u < 40.5 ? 0 : u < 41.5 ? ease(u, 40.5, 41.5) : u < 54.5 ? 1 : u < 55.5 ? 1 - ease(u, 54.5, 55.5) : 0;
+  return { back, arm, rocket, z, legs, fins: u < DROP_AT ? 0 : fold, thrust, flight: u < 9 ? u : -1, door };
 }

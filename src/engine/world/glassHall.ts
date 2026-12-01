@@ -19,12 +19,6 @@ export interface GlassHall {
   isAttached?: boolean;
   /** heights of the frame's horizontal rails across the glass; one transom at 62% of the height by default */
   rails?: number[];
-  /** openings in the front (+y) wall, from the ground up to `h` (the launch site's rails run through them) */
-  openings?: { x0: number; x1: number; h: number }[];
-  /** no back (−y) wall: the hall leans on a building there */
-  isOpenBack?: boolean;
-  /** a clear glass roof rather than a frosted one, so what is inside shows from above; and no cyan glow at the sills */
-  isClear?: boolean;
 }
 
 /** mullion spacing on the walls and beam spacing on the roof, and the wall and roof thickness */
@@ -33,27 +27,17 @@ const BAY = 1.6, BEAM = 2.4, T = 0.06, ROOF = 0.14;
 export function glassHall(pal: Palette, g: GlassHall): FnItem[] {
   const { x0, y0, x1, y1, h } = g;
   const items: FnItem[] = [];
-  const f: Frame = { rails: g.rails ?? [h * 0.62], head: g.isAttached ? 0.5 : 0.16, glow: !g.isClear };
+  const f: Frame = { rails: g.rails ?? [h * 0.62], head: g.isAttached ? 0.5 : 0.16, glow: true };
   // the walls rise to the top of the roof, so its edge is closed (the roof's glass sits on them)
   const H = h + ROOF;
   // the back walls first: we see them from inside, through the front glass, so only faintly
-  if (!g.isOpenBack) items.push(new FnItem(x0, y0 - T, 0, x1, y0, H, (r) => onFaceY(r, x0, x1, y0, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, true, f))).still());
+  items.push(new FnItem(x0, y0 - T, 0, x1, y0, H, (r) => onFaceY(r, x0, x1, y0, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, true, f))).still());
   if (!g.isAttached) items.push(new FnItem(x0 - T, y0, 0, x0, y1, H, (r) => onFaceX(r, x0, y0, y1, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, true, f))).still());
   // the front walls, facing the camera
   items.push(new FnItem(x1, y0, 0, x1 + T, y1 + T, H, (r) => onFaceX(r, x1 + T, y0, y1 + T, H, (c, w) => pane(r, pal, c, w, H, pal.factory.right, false, f))).still());
-  // (in pieces either side of any openings, each opening with a glass lintel over it: thin items of their own, so
-  // whatever passes through an opening sorts clear of them)
-  const front = (a: number, b: number, z0: number) =>
-    items.push(new FnItem(a, y1, z0, b, y1 + T, H, (r) => onFaceY(r, a, b, y1 + T, H, (c, w) => pane(r, pal, c, w, H - z0, pal.factory.left, false, f))).still());
-  let at = x0;
-  for (const o of [...(g.openings ?? [])].sort((p, q) => p.x0 - q.x0)) {
-    if (o.x0 > at) front(at, o.x0, 0);
-    front(o.x0, o.x1, o.h);
-    at = o.x1;
-  }
-  if (at < x1) front(at, x1, 0);
+  items.push(new FnItem(x0, y1, 0, x1, y1 + T, H, (r) => onFaceY(r, x0, x1, y1 + T, H, (c, w) => pane(r, pal, c, w, H, pal.factory.left, false, f))).still());
   // the roof
-  items.push(new FnItem(x0, y0, h, x1 + T, y1 + T, h + ROOF, (r) => roof(r, pal, x0, y0, x1 + T - x0, y1 + T - y0, h + ROOF, !!g.isAttached, !!g.isClear)).still());
+  items.push(new FnItem(x0, y0, h, x1 + T, y1 + T, h + ROOF, (r) => roof(r, pal, x0, y0, x1 + T - x0, y1 + T - y0, h + ROOF, !!g.isAttached)).still());
   return items;
 }
 
