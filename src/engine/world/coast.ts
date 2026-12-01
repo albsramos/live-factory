@@ -1,5 +1,5 @@
-// The launch site's coast (the `spaceport` option): sand round the site, low scrub scattered on it, and past the
-// third pad a beach and the sea, north of the street, which runs on along it as a coast road. The sea is painted into
+// The launch site's coast (the `spaceport` option): sand round the site, low scrub scattered on it, and the sea past
+// the third pad and the east road, where the street now stops. The sea is painted into
 // the cached ground (shallows by the shore, deepening out to sea), and what moves on it is drawn every frame
 // (`surface`): lines of surf rolling in towards the shore, breaking into foam, and running up the beach as a thin
 // sheet of swash that leaves the sand wet behind it; and glints of light twinkling on the water.
@@ -13,8 +13,11 @@ import type { Ctx, R } from '../draw';
 import { blobShadow } from '../ground';
 import { FnItem } from '../statics';
 
-/** the shoreline, from the street's north pavement up to past the north of the view, every 2 m along it */
-const SHORE_PTS = [[160, 38.2], [156.5, 20], [154, 2], [152.5, -16], [153.5, -40], [157, -70], [162, -110]];
+/**
+ * the shoreline, from past the south of the view up along the east road (the street stops at it) and on north past
+ * the third pad, every 2 m along it
+ */
+const SHORE_PTS = [[157, 260], [155, 120], [155.5, 70], [156.5, 54], [158.5, 44], [160, 38.2], [156.5, 20], [154, 2], [152.5, -16], [153.5, -40], [157, -70], [162, -110]];
 /** the sea's far side, well past the edge of the world */
 const FAR = 300;
 
@@ -119,7 +122,7 @@ export function buildCoast(env: Env): Coast {
     // sand: along the street south of the pads, and east of the site up to the beach
     ctx.fillStyle = k.sand;
     ctx.beginPath();
-    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [140.4, -140, 260, 30.2]]) {
+    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [140.4, -140, 260, 30.2], [150, 38.2, 260, 42], [151.5, 42, 260, 260]]) {
       ctx.moveTo(X(x0, y0), Y(x0, y0));
       ctx.lineTo(X(x1, y0), Y(x1, y0));
       ctx.lineTo(X(x1, y1), Y(x1, y1));

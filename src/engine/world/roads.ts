@@ -105,9 +105,13 @@ export function spawner(env: Env, rng: Rng, routes: Route[], target: number) {
   };
 }
 
-/** Through traffic on the avenue and the street. */
-export function carSpawner(env: Env, density: number) {
-  const routes: Route[] = [
+/**
+ * Through traffic on the avenue and the street. With the launch site the sea comes in past the east road, so the
+ * street stops at its junction: what would have gone on east turns south down the east road (its southbound lane,
+ * x 144), and what came from the east comes up it instead (its northbound lane, x 148) and turns west.
+ */
+export function carSpawner(env: Env, density: number, spaceport = false) {
+  const all: Route[] = [
     { pts: [[70, -120], [70, 175]], r: [], w: 3 },
     { pts: [[74, 175], [74, -120]], r: [], w: 3 },
     { pts: [[50, 200], [50, 48], [230, 48]], r: [6], w: 1.3 },
@@ -121,6 +125,22 @@ export function carSpawner(env: Env, density: number) {
     { pts: [[230, 44], [74, 44], [74, -120]], r: [2], w: 1 },
     { pts: [[230, 44], [70, 44], [70, 175]], r: [6], w: 0.5 },
   ];
+  const routes = spaceport ? all.map(shorten) : all;
   // the routes run well past every view (frame.ts `WORLD`), so it takes this many for the town to look as busy
   return spawner(env, env.rng, routes, Math.round(20 * density));
+}
+
+/** A route that ran east along the street past the east road, turned down (or coming up) the east road instead. */
+function shorten(rt: Route): Route {
+  const pts = rt.pts.map((p) => [...p]), r = [...rt.r];
+  const last = pts[pts.length - 1];
+  if (last[0] === 230 && last[1] === 48) {
+    pts.splice(pts.length - 1, 1, [144, 48], [144, 175]);
+    r.push(2);
+  }
+  if (pts[0][0] === 230 && pts[0][1] === 44) {
+    pts.splice(0, 1, [148, 175], [148, 44]);
+    r.unshift(6);
+  }
+  return { ...rt, pts, r };
 }

@@ -117,8 +117,10 @@
   the walkway graph loses them with the zebras onto them, the depot's crossing, the park paths and the pavilion's
   door. The site's own robots keep 25 m or more from every pad and out of the trenches' exhaust. The crowd's targets
   rise a little (37 people, 33 robots) to keep the classic banner busy (59 people on
-  average, against 65 without). The east road stops at the street: a T junction, its through traffic only the routes
-  between the street and the road south of it (`spawner` with fewer cars).
+  average, against 65 without). The east road stops at the street, and the street stops at the east road (the sea lies past
+  both): the junction is a corner, the street's eastbound traffic turns south down the east road and its westbound
+  traffic comes up it (`carSpawner`'s routes shortened), and the east road keeps only its routes south of the street
+  (`spawner` with fewer cars).
 
 ## People
 
