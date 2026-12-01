@@ -130,17 +130,25 @@ export function carSpawner(env: Env, density: number, spaceport = false) {
   return spawner(env, env.rng, routes, Math.round(20 * density));
 }
 
+/**
+ * With the launch site, a lane's corner where the street bends into the east road (eastSide.ts CORNER), as a fillet
+ * radius that follows the curve: the southbound lane (x 144) 19 m, the northbound (x 148) 23 m.
+ */
+export function bendRadius(p: number[]) {
+  return p[0] === 144 && p[1] === 48 ? 19 : p[0] === 148 && p[1] === 44 ? 23 : undefined;
+}
+
 /** A route that ran east along the street past the east road, turned down (or coming up) the east road instead. */
 function shorten(rt: Route): Route {
   const pts = rt.pts.map((p) => [...p]), r = [...rt.r];
   const last = pts[pts.length - 1];
   if (last[0] === 230 && last[1] === 48) {
     pts.splice(pts.length - 1, 1, [144, 48], [144, 175]);
-    r.push(2);
+    r.push(bendRadius([144, 48])!);
   }
   if (pts[0][0] === 230 && pts[0][1] === 44) {
     pts.splice(0, 1, [148, 175], [148, 44]);
-    r.unshift(6);
+    r.unshift(bendRadius([148, 44])!);
   }
   return { ...rt, pts, r };
 }

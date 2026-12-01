@@ -9,14 +9,14 @@ import type { Env } from '../activities/activity';
 import { StallLot } from '../activities/stallLot';
 import { windowsX, windowsY, type Band, type LitFace } from '../details';
 import type { Ctx } from '../draw';
-import { groundRect, lineW } from '../ground';
+import { arcPts, groundPoly, groundRect, lineW } from '../ground';
 import type { WalkGraph } from '../people/crowd';
 import type { Sprites } from '../sprites';
 import { BoxItem, LampItem, TreeItem } from '../statics';
 import { junction, sameKind } from '../traffic/zone';
 import { junctionCorners } from './groundPlan';
 import { canopy } from './outskirts';
-import { spawner, type Route } from './roads';
+import { bendRadius, spawner, type Route } from './roads';
 import { solarRows } from './solarRows';
 
 export interface EastSide {
@@ -39,6 +39,11 @@ export interface EastSide {
 const X0 = 142, X1 = 150, SB = 144, NB = 148;
 const WEST = X0 - 1.5, EAST = X1 + 1.5;
 const OFFICE = { x0: 157, y0: -6, x1: 175, y1: 10, h: 7.6 };
+/**
+ * With the launch site, the street bends round into the road in one wide curve (wide enough for the bay truck's
+ * trailer, activities/truckBay.ts): its centre, and its outer and inner kerbs' radii. Lanes follow it, concentric.
+ */
+export const CORNER = { x: 125, y: 67, r: 25, ri: 15.5 };
 
 /**
  * With `spaceport` the road stops at the street (a T junction, the road going on south only) and the office and the
@@ -68,7 +73,9 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
   ];
   // (without the road north of the street or the street east of it, only the routes between the street and the road
   // south of it)
-  const routes = spaceport ? all.filter((r) => r.pts.every(([x, y]) => y > 0 && x < 200)) : all;
+  // (and round the bend: each lane's corner as wide as its lane's curve, CORNER)
+  const bend = (r: Route): Route => ({ ...r, r: r.r.map((rad, i) => bendRadius(r.pts[i + 1]) ?? rad) });
+  const routes = spaceport ? all.filter((r) => r.pts.every(([x, y]) => y > 0 && x < 200)).map(bend) : all;
   const spawn = spawner(env, env.rng, routes, Math.round((spaceport ? 4 : 7) * density));
 
   // the office: two storeys of ribbon windows, solar rows on the roof
@@ -118,13 +125,28 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
   ];
   if (!spaceport) trees.forEach(([x, y, k, s], i) => S.push(new TreeItem(sprites, x, y, k, s, 60 + i * 1.3)));
   for (const [x, y, ax] of [[139.4, 4, 1.2], [139.4, 30, 1.2], [139.4, 62, 1.2], [152.6, -2, -1.2], [152.6, 38, -1.2]]) {
-    if (spaceport && y < 42) continue;
+    // (with the launch site, only the one south of the bend, moved clear of it)
+    if (spaceport && y !== 62) continue;
+    if (spaceport) {
+      S.push(new LampItem(139, 76, ax, 0, pal.steel, pal.factoryDark));
+      continue;
+    }
     S.push(new LampItem(x, y, ax, 0, pal.steel, pal.factoryDark));
   }
 
   const road = (ctx: Ctx) => {
-    groundRect(ctx, X0, spaceport ? 42 : -180, X1, 260);
-    junctionCorners(ctx, X0, 42, X1, 50, spaceport);
+    if (spaceport) {
+      // the street bending south into the road (CORNER), then the road on south
+      const { x, y, r, ri } = CORNER;
+      groundRect(ctx, X0, y, X1, 260);
+      groundPoly(ctx, [...arcPts(x, y, r, -Math.PI / 2, Math.PI / 2, 28), ...arcPts(x, y, ri, 0, -Math.PI / 2, 28)]);
+      // (the bend is wider on its inside: taper out to it from the street's kerb, and back to the road's)
+      groundPoly(ctx, [x + ri, y, X0, y, X0, y + 16]);
+      groundPoly(ctx, [x - 16, 50, x, 50, x, y - ri]);
+    } else {
+      groundRect(ctx, X0, -180, X1, 260);
+      junctionCorners(ctx, X0, 42, X1, 50);
+    }
   };
 
   const ground = (ctx: Ctx) => {
@@ -147,24 +169,34 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     ctx.lineWidth = 0.15;
     ctx.setLineDash([2.2, 2.6]);
     ctx.beginPath();
-    if (!spaceport) lineW(ctx, 146, -180, 0, 146, 41.2, 0);
-    lineW(ctx, 146, 50.8, 0, 146, 260, 0);
+    if (spaceport) {
+      // the centre line round the bend, then on south
+      const { x, y } = CORNER, c = 21;
+      const a = arcPts(x, y, c, -Math.PI / 2, Math.PI / 2, 28);
+      for (let i = 2; i < a.length; i += 2) lineW(ctx, a[i - 2], a[i - 1], 0, a[i], a[i + 1], 0);
+      lineW(ctx, 146, y, 0, 146, 260, 0);
+    } else {
+      lineW(ctx, 146, -180, 0, 146, 41.2, 0);
+      lineW(ctx, 146, 50.8, 0, 146, 260, 0);
+    }
     ctx.stroke();
     ctx.setLineDash([]);
     // stop lines at the junction
     ctx.lineWidth = 0.28;
     ctx.beginPath();
-    if (!spaceport) lineW(ctx, 142.3, 41.2, 0, 145.8, 41.2, 0);
-    lineW(ctx, 146.2, 50.8, 0, 149.7, 50.8, 0);
-    lineW(ctx, 141.4, 46.2, 0, 141.4, 49.7, 0);
-    if (!spaceport) lineW(ctx, 150.6, 42.3, 0, 150.6, 45.8, 0);
+    if (!spaceport) {
+      lineW(ctx, 142.3, 41.2, 0, 145.8, 41.2, 0);
+      lineW(ctx, 146.2, 50.8, 0, 149.7, 50.8, 0);
+      lineW(ctx, 141.4, 46.2, 0, 141.4, 49.7, 0);
+      lineW(ctx, 150.6, 42.3, 0, 150.6, 45.8, 0);
+    }
     ctx.stroke();
     // zebras, and the hub's stall lines
     ctx.fillStyle = pal.roadLine;
     ctx.beginPath();
     for (let x = 142.4; x < 149.7; x += 0.9) {
       if (!spaceport) groundRect(ctx, x, 33.25, x + 0.45, 35.75);
-      groundRect(ctx, x, 56.25, x + 0.45, 58.75);
+      if (!spaceport) groundRect(ctx, x, 56.25, x + 0.45, 58.75);
     }
     ctx.fill();
     ctx.lineWidth = 0.12;
@@ -180,11 +212,8 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
 
   const walks = (g: WalkGraph, ends: { north: number; south: number; park?: number }) => {
     if (spaceport) {
-      // no road north of the street, nobody on its north pavement (too near the launch pads), and the sea past the
-      // road's east side: only its west pavement
-      const ws = [g.node(WEST, 51.5), g.node(WEST, 57.5), g.node(WEST, 175, true)];
-      g.chain(ws);
-      g.link(ends.south, ws[0]);
+      // no road north of the street, nobody on its north pavement (too near the launch pads), the sea past the road's
+      // east side, and its west side the inside of the bend (CORNER): no pavements to walk
       return -1;
     }
     // west pavement: from beyond the north edge down past the staff park's path to the street corner, and on south

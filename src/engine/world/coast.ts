@@ -12,6 +12,10 @@ import { C } from '../core';
 import type { Ctx, R } from '../draw';
 import { blobShadow } from '../ground';
 import { FnItem } from '../statics';
+import { CORNER } from './eastSide';
+
+/** the pavement's width along the street, and along the east road, either side of the corner */
+const PAVE = [3.8, 2.0];
 
 /**
  * the shoreline, from past the south of the view up along the east road (the street stops at it) and on north past
@@ -122,13 +126,26 @@ export function buildCoast(env: Env): Coast {
     // sand: along the street south of the pads, and east of the site up to the beach
     ctx.fillStyle = k.sand;
     ctx.beginPath();
-    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [140.4, -140, 260, 30.2], [150, 38.2, 260, 42], [151.5, 42, 260, 260]]) {
+    for (const [x0, y0, x1, y1] of [[79.6, 30.2, 260, 38.2], [140.4, -140, 260, 30.2]]) {
       ctx.moveTo(X(x0, y0), Y(x0, y0));
       ctx.lineTo(X(x1, y0), Y(x1, y0));
       ctx.lineTo(X(x1, y1), Y(x1, y1));
       ctx.lineTo(X(x0, y1), Y(x0, y1));
       ctx.closePath();
     }
+    // and round the street's corner into the east road, past a pavement that narrows smoothly through the bend, from
+    // the street's 3.8 m to the road's 2 m
+    const { x: cx, y: cy, r } = CORNER;
+    ctx.moveTo(X(cx, cy - r - PAVE[0]), Y(cx, cy - r - PAVE[0]));
+    for (let k = 0; k <= 24; k++) {
+      const t = k / 24, a = -Math.PI / 2 + (t * Math.PI) / 2, w = PAVE[0] + (PAVE[1] - PAVE[0]) * t * t * (3 - 2 * t);
+      const px = cx + (r + w) * Math.cos(a), py = cy + (r + w) * Math.sin(a);
+      ctx.lineTo(X(px, py), Y(px, py));
+    }
+    ctx.lineTo(X(cx + r + PAVE[1], 260), Y(cx + r + PAVE[1], 260));
+    ctx.lineTo(X(260, 260), Y(260, 260));
+    ctx.lineTo(X(260, cy - r - PAVE[0]), Y(260, cy - r - PAVE[0]));
+    ctx.closePath();
     ctx.fill();
     // the wet sand the swash leaves, a band up the beach
     ctx.fillStyle = k.wet;

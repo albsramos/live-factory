@@ -43,7 +43,7 @@ export function groundPainter(
   const roads = (ctx: Ctx) => {
     groundRect(ctx, 68, -180, 76, 260);
     // (with the launch site the street stops at the east road: the sea is past it)
-    groundRect(ctx, 56, 42, spaceport ? 150 : 260, 50);
+    groundRect(ctx, 56, 42, spaceport ? 125 : 260, 50);
     groundRect(ctx, 44, 54, 52, 260);
     groundPoly(ctx, [...arcPts(56, 54, 12, Math.PI, Math.PI / 2, 18), ...arcPts(56, 54, 4, Math.PI * 1.5, -Math.PI / 2, 10)]);
     // rounded corners where the street meets the avenue
@@ -168,7 +168,7 @@ export function groundPainter(
     lineW(ctx, 72, -100, 0, 72, 41.2, 0);
     lineW(ctx, 72, 50.8, 0, 72, 260, 0);
     lineW(ctx, 56, 46, 0, 67.4, 46, 0);
-    lineW(ctx, 76.6, 46, 0, 141.4, 46, 0);
+    lineW(ctx, 76.6, 46, 0, spaceport ? 125 : 141.4, 46, 0);
     if (!spaceport) lineW(ctx, 150.6, 46, 0, 260, 46, 0);
     lineW(ctx, 48, 54, 0, 48, 260, 0);
     const arc = arcPts(56, 54, 8, Math.PI, Math.PI / 2, 16);

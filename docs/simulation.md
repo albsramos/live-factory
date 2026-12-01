@@ -118,9 +118,11 @@
   door. The site's own robots keep 25 m or more from every pad and out of the trenches' exhaust. The crowd's targets
   rise a little (37 people, 33 robots) to keep the classic banner busy (59 people on
   average, against 65 without). The east road stops at the street, and the street stops at the east road (the sea lies past
-  both): the junction is a corner, the street's eastbound traffic turns south down the east road and its westbound
-  traffic comes up it (`carSpawner`'s routes shortened), and the east road keeps only its routes south of the street
-  (`spawner` with fewer cars).
+  both): the street bends south into it in one wide curve (`CORNER` in `eastSide.ts`, kerbs at 15.5 and 25 m round
+  (125, 67)), wide enough for the bay truck, which leaves down the east road (`BAY_TURN`; its trailer clears the inner
+  kerb by 0.8 m). Every lane follows the curve (`bendRadius` in `roads.ts`): the street's eastbound traffic turns south
+  down the east road and its westbound traffic comes up it, and the east road keeps only its routes south of the
+  street (`spawner` with fewer cars). No one walks the east road's pavements or the bend.
 
 ## People
 

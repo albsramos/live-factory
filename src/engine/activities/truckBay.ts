@@ -14,6 +14,9 @@ import { Walker } from '../people/walker';
 import type { Activity, Env } from './activity';
 
 const P = Path.poly;
+/** the bay truck's turn from the street down the east road, with the launch site */
+export const BAY_TURN = 20;
+
 export class TruckBay implements Activity {
   private state: 'empty' | 'arriving' | 'opening' | 'loading' | 'closing' | 'leaving' = 'empty';
   private timer = 2;
@@ -32,7 +35,8 @@ export class TruckBay implements Activity {
   private readonly HUB = 91.6;
   private readonly PICK = 92.85;
 
-  constructor(private env: Env) {
+  /** with the launch site the street stops at the east road, so the truck leaves down it (world/eastSide.ts CORNER) */
+  constructor(private env: Env, private spaceport = false) {
     const { traffic, pal } = env;
     this.fork = traffic.add('forklift', pal.white, [{ path: P([[this.FX, 93], [this.FX, this.HUB]]), vmax: 1, ghost: true }]);
     this.fork.keep = true;
@@ -77,7 +81,9 @@ export class TruckBay implements Activity {
       // out across the plaza corner south of the zebra crossing, then round the bend a little outside the lane
       // centre, so the trailer cuts less of the inside corner, yet not so far out that cars coming the other way
       // round the bend see the cab in their path (the walkway rounds the corner clear of the trailer's sweep)
-      { path: P([[L, Y], [L, 75], [49.1, 62.9], [49.1, 47.1], [62, 47.1], [66, 48], [230, 48]], [4, 6, 6.9, 3, 3]), vmax: 5.5 },
+      this.spaceport
+        ? { path: P([[L, Y], [L, 75], [49.1, 62.9], [49.1, 47.1], [62, 47.1], [66, 48], [145, 48], [145, 210]], [4, 6, 6.9, 3, 3, BAY_TURN]), vmax: 5.5 }
+        : { path: P([[L, Y], [L, 75], [49.1, 62.9], [49.1, 47.1], [62, 47.1], [66, 48], [230, 48]], [4, 6, 6.9, 3, 3]), vmax: 5.5 },
     ]);
     this.truck.mats[5] = pal.white;
     this.truck.cargo = 0;
