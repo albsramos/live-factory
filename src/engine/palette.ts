@@ -77,6 +77,8 @@ export interface Palette {
   /** the Falcon 9 (rocket/): its white skin, the black interstage, legs and fins, the engine bells, and the soot on a returned booster, top band first */
   rocket: { body: Mat; carbon: Mat; bell: Mat; soot: [Mat, Mat, Mat] };
   /** the launch site's coast (world/coast.ts): sand, the wet sand the swash leaves, the sea from the shallows out, foam, glints, and the scrub on the sand (lit side, shade) */
+  /** the Tesla Diner (world/diner.ts): its red and white light bands under the canopy, and a parasol's canvas */
+  diner: { red: string; band: string; parasol: string };
   coast: { sand: string; wet: string; shallow: string; sea: string; deep: string; foam: string; glint: string; scrub: [string, string] };
   // people & robots
   /** people's clothes: plain greys, so the robots and the cars are what stands out */
@@ -161,6 +163,7 @@ export function lightPalette(): Palette {
     tintGlass: new Glaze(mat('#38332b', 0.32), 'rgba(18, 14, 8, 0.16)', 'rgba(222, 190, 132, 0.15)', -2.0, 1.3),
     jet: ['#ffffff', 'rgba(120, 196, 255, 0.85)'],
     smoke: ['#fdfdfe', '#c3c6d0'],
+    diner: { red: '#e0574d', band: '#ffffff', parasol: '#f4f4f6' },
     coast: { sand: '#ece5d4', wet: '#ddd3bd', shallow: '#bfe0e6', sea: '#9dcbdb', deep: '#7fb3cc', foam: '#ffffff', glint: 'rgba(255, 255, 255, 0.9)', scrub: ['#a9bea3', '#8ba585'] },
     rocket: { body: mat('#f8f8fa', 0.24), carbon: mat('#2c2d33', 0.4), bell: mat('#8a8c95', 0.36), soot: [mat('#aba79f', 0.28), mat('#cbc8c2', 0.26), mat('#e5e3df', 0.24)] },
     people: [hex('#e2e3e8'), hex('#d3d4da'), hex('#c4c5cc'), hex('#b3b4bc'), hex('#a0a1aa'), hex('#8a8b94')],
@@ -238,6 +241,7 @@ export function darkPalette(): Palette {
     tintGlass: new Glaze(mat('#1a1814', 0.3), 'rgba(0, 0, 0, 0.18)', 'rgba(176, 148, 96, 0.11)', -2.0, 1.3),
     jet: ['#effcff', 'rgba(100, 210, 255, 0.8)'],
     smoke: ['#a3a6b1', '#5d606b'],
+    diner: { red: '#ff4a3d', band: '#fff3e0', parasol: '#5a5d67' },
     coast: { sand: '#2d2b26', wet: '#25231f', shallow: '#1b2d3c', sea: '#142336', deep: '#0e1a2a', foam: '#6f8296', glint: 'rgba(196, 214, 236, 0.55)', scrub: ['#2e3b2c', '#232d22'] },
     rocket: { body: mat('#4d4f59', 0.36), carbon: mat('#131418', 0.4), bell: mat('#30323a', 0.36), soot: [mat('#35353a', 0.34), mat('#3f3f47', 0.34), mat('#46474f', 0.34)] },
     people: [hex('#6a6c76'), hex('#61636c'), hex('#575962'), hex('#4c4e57'), hex('#7a7c86'), hex('#444650')],
