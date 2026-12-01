@@ -68,7 +68,7 @@ Every file stays under 300 lines; split by responsibility when one grows past th
   sea past the third pad, north of the street (its surf, swash and glints drawn every frame through the world's
   `surface` pass, which the scene runs over the cached ground before the shadows; only the launch site has one);
   `launchExtras.ts` the water tower's sphere; and at the edges of wide views, `testTrack.ts` a roadster test track in the
-  west field, its ends off the view, with a flip zone and a test garage (its roadsters, scripted, lapping
+  west field, its ends off the view, with a flip zone and the glass pavilion on its infield (`pavilion` in `buildings.ts`, moved there from the street; its roadsters, scripted, lapping
   and flipping in `trackCars.ts`), `megapackFarm.ts` a Megapack farm and substation south of the construction site, `diner.ts` a mini Tesla Diner with a terrace by the factory road (the building, glass ground floor to crown, drawn in `dinerDrum.ts`, and the people inside its glass in `dinerInside.ts`, drawn from the ground floor's live overlay like the dock's storeroom) and `dinerParking.ts` its car park, and `loopTunnel.ts` a Loop tunnel for the staff car park's service road (a
   car reaching past the portal's face is drawn clipped to what the portal leaves in sight, through `Traffic.wrap`, and
   sorted as if just in front of it; once all of it is out of sight it isn't drawn, through `Traffic.hidden`); what moves there is `activities/launches.ts`; `farWest.ts` a second
