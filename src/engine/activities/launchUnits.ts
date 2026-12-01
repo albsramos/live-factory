@@ -79,7 +79,7 @@ export class Unit implements Item {
     p.fins = s.fins;
     if (s.z >= 0) Object.assign(p, { x: this.x, y: this.y, z: s.z, hx: 1, hy: 0, tip: 0 });
     // (on the pad the rocket stands on the posts while the arm tilts back off it)
-    else aboutHinge(p, this.x, hy, HINGE_Z, BACK, this.up, s.rocket === 'stack' && s.back === 0 && s.arm < 0.2 ? 0 : s.arm);
+    else aboutHinge(p, this.x, hy, HINGE_Z, BACK, this.up, s.standing ? 0 : s.arm);
     this.hidden = s.back >= 1 && s.door <= 0;
 
     const b = emptyBox();

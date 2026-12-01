@@ -107,9 +107,11 @@
 
 - The launch site (`spaceport`, `world/launchSite.ts`): nothing on it is traffic. `activities/launchTimeline.ts`
   is its clock, pure functions of the time into each pad's 60-second cycle (the three pads a third of a cycle apart:
-  a launch every 20 s, and a landing on the same pad 11.4 s after each), every move eased with a quintic so nothing
+  a launch every 20 s, and a landing on the same pad 24.4 s after each), every move eased with a quintic so nothing
   jolts, with its own tests; `launches.ts` runs it and `launchUnits.ts` draws each pad's posts, transporter,
-  strongback and rocket as one item, clipped to the factory's door while any of it is through it. Rockets leave above
+  strongback and rocket as one item, clipped to the factory's door while any of it is through it. The launches'
+  smoke is drawn over everything after the depth-sorted items (the world's `over` pass), so it never swaps behind a
+  tower from frame to frame. Rockets leave above
   the top of the world box (screen Y below −45, flame and all) and boosters drop in from above it, engines off, well
   below the rocket that just left; a booster becomes a whole rocket only inside the factory with its door shut.
   `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the

@@ -109,7 +109,7 @@ any other React setup.
 - **A launch site, if you ask for one** (`isSpaceport`): east of the avenue, the staff park, the stunt pad, the
   carrier depot, the second compute hall, the pavilion and the charging hub give way, and the east road stops at the
   street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off in a
-  cloud out of its flame trench and climbs out of sight on a trail of smoke, and about 11 seconds later a sooty
+  cloud out of its flame trench and climbs out of sight on a trail of smoke, and about 24 seconds later a sooty
   booster drops back onto the same pad with its grid fins out, brakes on one engine, swings its four legs down and
   lands in a ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into the rocket factory,
   a long white ribbed hall with a glass ribbon along its top and a tall high bay behind; behind its shut door it gets
