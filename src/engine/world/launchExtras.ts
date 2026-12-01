@@ -1,14 +1,10 @@
-// More of the launch site (launchSite.ts): east of the pads, by the street, a flown booster on show, sooty, legs and
-// grid fins out, on a low plinth; and where the east road ran north of the street, a row
-// of propellant spheres and a tracking dish.
+// More of the launch site (launchSite.ts): east of the pads, where the east road ran north of the street, a row of
+// propellant spheres and a tracking dish.
 
 import type { Env } from '../activities/activity';
 import { C } from '../core';
 import { box, CLAY_EDGE, type R } from '../draw';
-import { blobShadow, rectShadow } from '../ground';
-import { BOOSTER_H } from '../rocket/falconMesh';
-import { STANCE } from '../rocket/legsFins';
-import { drawFalcon } from '../rocket/rocketItem';
+import { blobShadow } from '../ground';
 import { FnItem } from '../statics';
 
 /** A sphere on short legs (a propellant tank) or on a tall frame (the water tower), drawn as a still item. */
@@ -43,24 +39,11 @@ export function sphere(env: Env, x: number, y: number, rad: number, legs: number
   }).still());
 }
 
-/** the booster on show: its axis, and the plinth's half width and height */
-const SHOW = { x: 152, y: 27, half: 5.6, h: 0.5 };
 const DISH = { x: 170, y: 14 };
 
 export function buildLaunchExtras(env: Env, edge: string) {
   const { pal, statics: S } = env;
 
-  const pose = { x: SHOW.x, y: SHOW.y, z: SHOW.h + STANCE, hx: 1, hy: 0, tip: 0, legs: 1, fins: 1, variant: 'booster' as const, sooty: true };
-  const show = (r: R) => {
-    const { x, y, half, h } = SHOW;
-    box(r, x - half, y - half, 0, x + half, y + half, h, pal.concrete, { edge: CLAY_EDGE });
-    drawFalcon(r, pal, pose);
-  };
-  S.push(
-    new FnItem(SHOW.x - SHOW.half, SHOW.y - SHOW.half, 0, SHOW.x + SHOW.half, SHOW.y + SHOW.half, pose.z + BOOSTER_H, show, (ctx) =>
-      rectShadow(ctx, SHOW.x, SHOW.y, 1, 0, 0.9, 0.9, BOOSTER_H, pose.z),
-    ).still(),
-  );
   // propellant spheres in a row, east of the pads
   for (const [x, y] of [[148, 5], [152, 1], [156, -3], [160, -7]]) sphere(env, x, y, 2.1, 1.8);
 

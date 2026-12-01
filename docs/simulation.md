@@ -109,13 +109,14 @@
   is its clock, pure functions of the time into each pad's 60-second cycle (the three pads a third of a cycle apart:
   a launch every 20 s, and a landing on the same pad 11.4 s after each), every move eased with a quintic so nothing
   jolts, with its own tests; `launches.ts` runs it and `launchUnits.ts` draws each pad's posts, transporter,
-  strongback, rocket, head and crane as one item. Rockets leave above the top of the world box (screen Y below −45,
-  flame and all) and boosters drop in from above it, engines off, well below the rocket that just left; everything
-  else moves in sight through the glass, and only the cranes and their heads come and go, through the production
-  building's doors. `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the
+  strongback and rocket as one item, clipped to the factory's door while any of it is through it. Rockets leave above
+  the top of the world box (screen Y below −45, flame and all) and boosters drop in from above it, engines off, well
+  below the rocket that just left; a booster becomes a whole rocket only inside the factory with its door shut.
+  `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the
   option on, nobody walks the avenue's east side or the street's north side east of the avenue (too near the pads):
   the walkway graph loses them with the zebras onto them, the depot's crossing, the park paths and the pavilion's
-  door; the crowd's targets rise a little (37 people, 33 robots) to keep the classic banner busy (59 people on
+  door. The site's own robots keep 25 m or more from every pad and out of the trenches' exhaust. The crowd's targets
+  rise a little (37 people, 33 robots) to keep the classic banner busy (59 people on
   average, against 65 without). The east road stops at the street: a T junction, its through traffic only the routes
   between the street and the road south of it (`spawner` with fewer cars).
 

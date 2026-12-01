@@ -1,15 +1,14 @@
 // What stands and moves at one pad, drawn as one item so its parts keep their order: the hold-down posts, the
-// transporter, the strongback, the rocket it holds (or a booster standing free on its legs), and in the assembly hall
-// the head on its way to the booster and the overhead crane carrying it. While the crane or the head is still in the
-// production building, they are drawn clipped to its door (rocket/hangar.ts), and the item's box stops at the door
-// so the sort puts it in front of the building. A rocket in flight is an item of its own.
+// transporter, the strongback, and the rocket it holds (or a booster standing free on its legs). While any of it is
+// through the factory's door at the end of the pad's tunnel, it is drawn clipped to the door (rocket/hangar.ts), and
+// the item's box stops at the door so the sort puts it in front of the factory; parked inside with the door shut, it
+// isn't drawn. A rocket in flight is an item of its own.
 
 import { box, CLAY_EDGE, type R } from '../draw';
 import type { Mesh } from '../mesh';
 import type { Palette } from '../palette';
 import type { Item } from '../sort';
 import { clipToDoor, type Hangar } from '../rocket/hangar';
-import { BOOSTER_H } from '../rocket/falconMesh';
 import { drawFlame } from '../rocket/plume';
 import { aboutHinge, type Box, drawFalcon, emptyBox, type FalconPose, growBox } from '../rocket/rocketItem';
 import { BACK, drawArm, drawTransporter, HINGE_Z, transporterBox } from '../rocket/strongback';
@@ -17,10 +16,6 @@ import { MOUNT_Z, type PadState } from './launchTimeline';
 
 /** the four hold-down posts round a pad's centre, between the legs of a booster landing there */
 const POST = { r: 1.35, half: 0.16 };
-/** the overhead crane: the height of its bridge, and half its span */
-const CRANE = { z: 8.4, half: 2.8 };
-/** the head's middle, back from its base along the rocket */
-const HEAD_MID = (36.4 - BOOSTER_H) / 2;
 
 const pose = (variant: FalconPose['variant']): FalconPose => ({ x: 0, y: 0, z: 0, hx: 1, hy: 0, tip: 0, legs: 0, fins: 0, variant, sooty: true });
 
@@ -47,26 +42,23 @@ export class Unit implements Item {
   /** the hinge's place at the pad, how far it travels into the hall, and the transporter's length */
   readonly hingeY: number;
   readonly travel: number;
-  /** the booster's top when it lies parked in the hall: the crane's distances are counted from it */
-  private readonly parkTop: number;
   readonly len = 34;
   readonly rocket = pose('booster');
   readonly armPose = pose('stack');
-  readonly head = pose('head');
   s: PadState | null = null;
-  /** where the crane's bridge is (y), or NaN while it is in the production building */
-  private craneY = NaN;
+  /** whether any of it is through the factory's door, and whether it is all inside with the door shut */
   private clip = false;
+  hidden = false;
 
   constructor(
     readonly pal: Palette,
     /** the rocket's axis on the pad */
     readonly x: number,
     readonly y: number,
-    /** where the hinge stops in the assembly hall */
+    /** where the hinge stops in the factory */
     parkY: number,
-    /** the production building, and this lane's door in it */
-    readonly prod: Hangar,
+    /** the factory, and this pad's door in it */
+    readonly factory: Hangar,
     readonly door: number,
     readonly armMesh: Mesh,
     /** the hinge's height above the rocket's base, in its frame */
@@ -74,8 +66,6 @@ export class Unit implements Item {
   ) {
     this.hingeY = y - BACK;
     this.travel = this.hingeY - parkY;
-    // lying, the rocket's base is `up` metres on from the hinge (aboutHinge)
-    this.parkTop = parkY + up - BOOSTER_H;
   }
 
   /** Pose everything for the pad's state, and work out the box. */
@@ -90,20 +80,18 @@ export class Unit implements Item {
     if (s.z >= 0) Object.assign(p, { x: this.x, y: this.y, z: s.z, hx: 1, hy: 0, tip: 0 });
     // (on the pad the rocket stands on the posts while the arm tilts back off it)
     else aboutHinge(p, this.x, hy, HINGE_Z, BACK, this.up, s.rocket === 'stack' && s.back === 0 && s.arm < 0.2 ? 0 : s.arm);
-    // the head lies on the same line as the booster, `head` metres further along it, and the crane holds it by its middle
-    if (s.head >= 0) Object.assign(this.head, { x: p.x, y: p.y - s.head, z: p.z, hx: 1, hy: 0, tip: p.tip });
-    this.craneY = s.crane >= 0 ? this.parkTop - s.crane - HEAD_MID : NaN;
+    this.hidden = s.back >= 1 && s.door <= 0;
 
     const b = emptyBox();
     grow(b, { x0: this.x - POST.r - POST.half, y0: this.y - POST.r - POST.half, z0: 0, x1: this.x + POST.r + POST.half, y1: this.y + POST.r + POST.half, z1: MOUNT_Z });
-    grow(b, transporterBox(this.x, hy, this.len));
-    growBox(b, this.armPose);
-    if (s.rocket !== 'none') growBox(b, p);
-    if (s.head >= 0) growBox(b, this.head);
-    if (!isNaN(this.craneY)) grow(b, { x0: this.x - CRANE.half, y0: this.craneY - 0.4, z0: CRANE.z, x1: this.x + CRANE.half, y1: this.craneY + 0.4, z1: CRANE.z + 0.6 });
-    // in front of the production building, as far as the sort is concerned
-    this.clip = b.y0 < this.prod.y1;
-    b.y0 = Math.max(b.y0, this.prod.y1);
+    if (!this.hidden) {
+      grow(b, transporterBox(this.x, hy, this.len));
+      growBox(b, this.armPose);
+      if (s.rocket !== 'none') growBox(b, p);
+    }
+    // in front of the factory, as far as the sort is concerned
+    this.clip = b.y0 < this.factory.y1;
+    b.y0 = Math.max(b.y0, this.factory.y1);
     setBox(this, b);
   }
 
@@ -121,40 +109,18 @@ export class Unit implements Item {
     if (!s) return;
     const ctx = r.ctx;
     this.posts(r, false);
-    drawTransporter(r, pal, this.x, this.hingeY - s.back * this.travel, this.len);
-    drawArm(r, pal, this.armMesh, this.armPose);
-    if (s.rocket !== 'none') {
-      if (s.thrust > 0) flame(r, this.rocket, s.thrust, 0, s.rocket === 'stack');
-      drawFalcon(r, pal, this.rocket);
-    }
-    if (s.head >= 0 || !isNaN(this.craneY)) {
+    if (!this.hidden) {
       ctx.save();
-      if (this.clip) clipToDoor(ctx, this.prod, this.door);
-      if (s.head >= 0) drawFalcon(r, pal, this.head);
-      if (!isNaN(this.craneY)) this.crane(r, s.head >= 0);
+      if (this.clip) clipToDoor(ctx, this.factory, this.door);
+      drawTransporter(r, pal, this.x, this.hingeY - s.back * this.travel, this.len);
+      drawArm(r, pal, this.armMesh, this.armPose);
+      if (s.rocket !== 'none') {
+        if (s.thrust > 0) flame(r, this.rocket, s.thrust, 0, s.rocket === 'stack');
+        drawFalcon(r, pal, this.rocket);
+      }
       ctx.restore();
     }
     this.posts(r, true);
-  }
-
-  /** The crane's bridge across the lane, its trolley, and the hoist lines down to the head while it carries one. */
-  private crane(r: R, carrying: boolean) {
-    const { pal, x } = this;
-    const y = this.craneY;
-    box(r, x - CRANE.half, y - 0.3, CRANE.z, x + CRANE.half, y + 0.3, CRANE.z + 0.6, pal.steel, { edge: CLAY_EDGE });
-    box(r, x - 0.7, y - 0.5, CRANE.z - 0.5, x + 0.7, y + 0.5, CRANE.z, pal.dark);
-    const ctx = r.ctx;
-    const C = 0.8660254037844386;
-    const low = carrying ? this.head.z + 1.3 : CRANE.z - 1.6;
-    ctx.strokeStyle = pal.dark.right;
-    ctx.lineWidth = 0.06;
-    ctx.beginPath();
-    for (const dy of [-2.2, 2.2]) {
-      const X = (x - (y + dy)) * C, Y = (x + y + dy) * 0.5;
-      ctx.moveTo(X, Y - (CRANE.z - 0.5));
-      ctx.lineTo(X, Y - low);
-    }
-    ctx.stroke();
   }
 }
 
