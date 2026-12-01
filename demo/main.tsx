@@ -8,18 +8,22 @@ function Demo() {
   const [theme, setTheme] = useState<'light' | 'dark'>((params.get('theme') as 'dark') || 'light');
   const [speed, setSpeed] = useState(Number(params.get('speed') ?? 1));
   const [density, setDensity] = useState(Number(params.get('density') ?? 1));
+  const [spaceport, setSpaceport] = useState(params.has('spaceport'));
   const bare = params.has('bare');
   const dark = theme === 'dark';
   if (bare) {
-    return <LivingCity theme={theme} speed={speed} density={density} style={{ height: '100vh' }} />;
+    return <LivingCity theme={theme} speed={speed} density={density} isSpaceport={spaceport} style={{ height: '100vh' }} />;
   }
   return (
     <div style={{ minHeight: '100vh', background: dark ? '#0e0f12' : '#ffffff', padding: '32px 16px', boxSizing: 'border-box', fontFamily: 'system-ui, sans-serif', color: dark ? '#d8d9de' : '#2a2b30' }}>
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
-        <LivingCity theme={theme} speed={speed} density={density} style={{ borderRadius: 28 }} />
+        <LivingCity theme={theme} speed={speed} density={density} isSpaceport={spaceport} style={{ borderRadius: 28 }} />
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', marginTop: 20, fontSize: 14 }}>
           <button onClick={() => setTheme(dark ? 'light' : 'dark')} style={{ padding: '6px 14px', borderRadius: 999, border: '1px solid currentColor', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>
             {dark ? 'Light' : 'Dark'}
+          </button>
+          <button onClick={() => setSpaceport(!spaceport)} style={{ padding: '6px 14px', borderRadius: 999, border: '1px solid currentColor', background: 'transparent', color: 'inherit', cursor: 'pointer' }}>
+            {spaceport ? 'Park' : 'Launch site'}
           </button>
           <label>
             Speed {speed.toFixed(1)}×{' '}
@@ -41,7 +45,7 @@ if (params.has('debug')) {
     c.style.width = '1600px';
     c.style.height = '860px';
     document.getElementById('root')!.appendChild(c);
-    const s = new Scene(c, { speed: Number(params.get('speed') ?? 1) });
+    const s = new Scene(c, { speed: Number(params.get('speed') ?? 1), spaceport: params.has('spaceport') });
     s.resize(1600, 860);
     (window as unknown as { scene: unknown }).scene = s;
   });

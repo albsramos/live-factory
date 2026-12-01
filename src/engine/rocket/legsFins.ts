@@ -11,8 +11,11 @@ import { R, SLOT } from './falconMesh';
 
 /** deploy steps cached per leg and fin (0 stowed … STEPS deployed) */
 export const STEPS = 16;
-/** the legs and fins point along l, w, −l and −w */
-export const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+/** the grid fins point along l, w, −l and −w; the legs between them, on the diagonals, as on the real one (which also
+ * leaves the −w side clear between two legs for the recovery strongback to come up to a landed booster) */
+const D = Math.SQRT1_2;
+export const FIN_DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+export const LEG_DIRS = [[D, D], [-D, D], [-D, -D], [D, -D]] as const;
 
 const LEG = { hingeZ: 1.0, hingeR: R + 0.06, len: 4.8, open: (115 / 180) * Math.PI, w0: 0.5, w1: 0.28, thick: 0.16 };
 const STRUT = { z: 4.3, at: 0.6, w: 0.13 };
@@ -24,7 +27,7 @@ export const STANCE = -(LEG.hingeZ + LEG.len * Math.cos(LEG.open)) + PAD / 2;
 /** how far out a deployed foot reaches from the centre line */
 export const SPAN = LEG.hingeR + LEG.len * Math.sin(LEG.open);
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: V3): V3 => {
@@ -33,7 +36,7 @@ const unit = (a: V3): V3 => {
 };
 
 /** A straight bar from p0 to p1, `w0` → `w1` wide along `s` and `t` thick across it: one convex part. */
-function beam(b: MeshBuilder, p0: V3, p1: V3, s: V3, w0: number, w1: number, t: number, mat: number) {
+export function beam(b: MeshBuilder, p0: V3, p1: V3, s: V3, w0: number, w1: number, t: number, mat: number) {
   const n = unit(cross(s, unit([p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]])));
   const corners = (p: V3, w: number) =>
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => {
@@ -47,10 +50,10 @@ function beam(b: MeshBuilder, p0: V3, p1: V3, s: V3, w0: number, w1: number, t: 
   b.group();
 }
 
-/** The leg pointing along DIRS[k], swung out by `f` (0 stowed, 1 deployed). */
+/** The leg pointing along LEG_DIRS[k], swung out by `f` (0 stowed, 1 deployed). */
 function leg(k: number, f: number): Mesh {
   const b = new MeshBuilder();
-  const [ul, uw] = DIRS[k];
+  const [ul, uw] = LEG_DIRS[k];
   const th = LEG.open * f;
   const dir: V3 = [ul * Math.sin(th), uw * Math.sin(th), Math.cos(th)];
   const s: V3 = [-uw, ul, 0];
@@ -70,10 +73,10 @@ function leg(k: number, f: number): Mesh {
   return b.build();
 }
 
-/** The grid fin pointing along DIRS[k], opened by `f` (0 folded up, 1 straight out): a frame with a 3 × 3 lattice. */
+/** The grid fin pointing along FIN_DIRS[k], opened by `f` (0 folded up, 1 straight out): a frame with a 3 × 3 lattice. */
 function fin(k: number, f: number): Mesh {
   const b = new MeshBuilder();
-  const [ul, uw] = DIRS[k];
+  const [ul, uw] = FIN_DIRS[k];
   const th = (Math.PI / 2) * f;
   const dir: V3 = [ul * Math.sin(th), uw * Math.sin(th), Math.cos(th)];
   const s: V3 = [-uw, ul, 0];
@@ -85,8 +88,8 @@ function fin(k: number, f: number): Mesh {
   return b.build();
 }
 
-const legCache: Mesh[][] = DIRS.map(() => []);
-const finCache: Mesh[][] = DIRS.map(() => []);
+const legCache: Mesh[][] = LEG_DIRS.map(() => []);
+const finCache: Mesh[][] = FIN_DIRS.map(() => []);
 const step = (f: number) => Math.round(Math.min(1, Math.max(0, f)) * STEPS);
 
 /** Leg `k` at deploy fraction `f`, from the cache. */

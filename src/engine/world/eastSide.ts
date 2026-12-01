@@ -32,7 +32,7 @@ export interface EastSide {
   litFaces: LitFace[];
   /** pavements both sides of the road, joined to the street's pavements and the staff park's path */
   /** returns the west pavement's node at the north belt's path (y −47), for the path to join */
-  walks(g: WalkGraph, ends: { north: number; south: number; park: number }): number;
+  walks(g: WalkGraph, ends: { north: number; south: number; park?: number }): number;
 }
 
 // the road, its lanes and where people cross it
@@ -40,7 +40,11 @@ const X0 = 142, X1 = 150, SB = 144, NB = 148;
 const WEST = X0 - 1.5, EAST = X1 + 1.5;
 const OFFICE = { x0: 157, y0: -6, x1: 175, y1: 10, h: 7.6 };
 
-export function buildEastSide(env: Env, sprites: Sprites, edge: string, density: number): EastSide {
+/**
+ * With `spaceport` the road stops at the street (a T junction, the road going on south only) and the office and the
+ * hub north of the street give way to the launch site (launchSite.ts).
+ */
+export function buildEastSide(env: Env, sprites: Sprites, edge: string, density: number, spaceport = false): EastSide {
   const { pal, traffic, statics: S } = env;
 
   // the junction with the street, and the zebra crossings north and south of it (6 m off, like the avenue's)
@@ -50,7 +54,7 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
   const south = traffic.zone(X0, 56, X1, 59, sameKind);
 
   // through traffic, on routes that start and end outside the world box
-  const routes: Route[] = [
+  const all: Route[] = [
     { pts: [[SB, -120], [SB, 175]], r: [], w: 2 },
     { pts: [[NB, 175], [NB, -120]], r: [], w: 2 },
     { pts: [[SB, -120], [SB, 44], [46, 44], [46, 200]], r: [2, 10], w: 0.6 },
@@ -62,12 +66,14 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     { pts: [[50, 200], [50, 48], [SB, 48], [SB, 175]], r: [6, 2], w: 0.3 },
     { pts: [[50, 200], [50, 48], [NB, 48], [NB, -120]], r: [6, 6], w: 0.3 },
   ];
-  const spawn = spawner(env, env.rng, routes, Math.round(7 * density));
+  // (without the road north of the street, only the routes that keep to the street and the road south of it)
+  const routes = spaceport ? all.filter((r) => r.pts.every(([, y]) => y > 0)) : all;
+  const spawn = spawner(env, env.rng, routes, Math.round((spaceport ? 4 : 7) * density));
 
   // the office: two storeys of ribbon windows, solar rows on the roof
   const bands: Band[] = [{ top: 1.2, bot: 3.3, every: 1.5 }, { top: 4.6, bot: 6.7, every: 1.5 }];
   const o = OFFICE;
-  S.push(
+  if (!spaceport) S.push(
     new BoxItem(o.x0, o.y0, 0, o.x1, o.y1, o.h, pal.factory, { edge }, (r) => {
       windowsX(r, pal, o.x1, o.y0, o.y1, o.h, bands);
       windowsY(r, pal, o.x0, o.x1, o.y1, o.h, bands);
@@ -85,7 +91,7 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
   merge.yieldKey = 'east';
   merge.yieldToQueue = false;
   const xs = [157, 160, 163, 166, 169];
-  const hub = new StallLot(env, {
+  const hub = spaceport ? null : new StallLot(env, {
     stalls: [...xs.map((x) => ({ x, y: 18.4, dir: -1 as const, isLive: x === 160 || x === 166 })), ...xs.map((x) => ({ x, y: 30, dir: 1 as const, isLive: x === 163 }))],
     laneIn: 26,
     laneOut: 23.2,
@@ -99,25 +105,29 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     role: 'east',
     every: [10, 18],
   });
-  canopy(env, edge, 155.3, 14.5, 171.4, 17.7, 14.7, 2.9);
-  canopy(env, edge, 155.3, 30.7, 171.4, 33.9, 33.5, 2.9);
+  if (hub) {
+    canopy(env, edge, 155.3, 14.5, 171.4, 17.7, 14.7, 2.9);
+    canopy(env, edge, 155.3, 30.7, 171.4, 33.9, 33.5, 2.9);
+  }
 
   // trees round the office and the hub, lamps along both pavements
   const trees: [number, number, 'tree' | 'tree2' | 'poplar' | 'small', number][] = [
     [177, -3, 'tree2', 0.95], [177.5, 6.5, 'poplar', 0.9], [176.5, 19, 'tree', 1], [176, 31, 'tree2', 0.9],
     [153.5, -4, 'small', 0.85], [153.5, 4.5, 'poplar', 0.85], [173.5, 37.5, 'small', 0.85], [158, 37.6, 'tree', 0.9],
   ];
-  trees.forEach(([x, y, k, s], i) => S.push(new TreeItem(sprites, x, y, k, s, 60 + i * 1.3)));
+  if (!spaceport) trees.forEach(([x, y, k, s], i) => S.push(new TreeItem(sprites, x, y, k, s, 60 + i * 1.3)));
   for (const [x, y, ax] of [[139.4, 4, 1.2], [139.4, 30, 1.2], [139.4, 62, 1.2], [152.6, -2, -1.2], [152.6, 38, -1.2]]) {
+    if (spaceport && y < 42) continue;
     S.push(new LampItem(x, y, ax, 0, pal.steel, pal.factoryDark));
   }
 
   const road = (ctx: Ctx) => {
-    groundRect(ctx, X0, -180, X1, 260);
-    junctionCorners(ctx, X0, 42, X1, 50);
+    groundRect(ctx, X0, spaceport ? 42 : -180, X1, 260);
+    junctionCorners(ctx, X0, 42, X1, 50, spaceport);
   };
 
   const ground = (ctx: Ctx) => {
+    if (spaceport) return;
     ctx.fillStyle = pal.pad;
     ctx.beginPath();
     groundRect(ctx, 153.4, 13.6, 175, 34.4);
@@ -136,14 +146,14 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     ctx.lineWidth = 0.15;
     ctx.setLineDash([2.2, 2.6]);
     ctx.beginPath();
-    lineW(ctx, 146, -180, 0, 146, 41.2, 0);
+    if (!spaceport) lineW(ctx, 146, -180, 0, 146, 41.2, 0);
     lineW(ctx, 146, 50.8, 0, 146, 260, 0);
     ctx.stroke();
     ctx.setLineDash([]);
     // stop lines at the junction
     ctx.lineWidth = 0.28;
     ctx.beginPath();
-    lineW(ctx, 142.3, 41.2, 0, 145.8, 41.2, 0);
+    if (!spaceport) lineW(ctx, 142.3, 41.2, 0, 145.8, 41.2, 0);
     lineW(ctx, 146.2, 50.8, 0, 149.7, 50.8, 0);
     lineW(ctx, 141.4, 46.2, 0, 141.4, 49.7, 0);
     lineW(ctx, 150.6, 42.3, 0, 150.6, 45.8, 0);
@@ -152,27 +162,38 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     ctx.fillStyle = pal.roadLine;
     ctx.beginPath();
     for (let x = 142.4; x < 149.7; x += 0.9) {
-      groundRect(ctx, x, 33.25, x + 0.45, 35.75);
+      if (!spaceport) groundRect(ctx, x, 33.25, x + 0.45, 35.75);
       groundRect(ctx, x, 56.25, x + 0.45, 58.75);
     }
     ctx.fill();
     ctx.lineWidth = 0.12;
     ctx.beginPath();
-    for (const x of [155.5, 158.5, 161.5, 164.5, 167.5, 170.5]) {
+    for (const x of spaceport ? [] : [155.5, 158.5, 161.5, 164.5, 167.5, 170.5]) {
       lineW(ctx, x, 15.6, 0, x, 21, 0);
       lineW(ctx, x, 27.4, 0, x, 32.8, 0);
     }
     ctx.stroke();
   };
 
-  const litFaces: LitFace[] = [[o.x1, o.y0, o.x1, o.y1, 1, 0], [o.x0, o.y1, o.x1, o.y1, 0, 1]];
+  const litFaces: LitFace[] = spaceport ? [] : [[o.x1, o.y0, o.x1, o.y1, 1, 0], [o.x0, o.y1, o.x1, o.y1, 0, 1]];
 
-  const walks = (g: WalkGraph, ends: { north: number; south: number; park: number }) => {
+  const walks = (g: WalkGraph, ends: { north: number; south: number; park?: number }) => {
+    if (spaceport) {
+      // no road north of the street: its north pavement runs straight on east past the end of the road
+      g.chain([ends.north, g.node(WEST, 40.5), g.node(EAST, 40.5), g.node(230, 40.5, true)]);
+      const ws = [g.node(WEST, 51.5), g.node(WEST, 57.5), g.node(WEST, 175, true)];
+      g.chain(ws);
+      g.link(ends.south, ws[0]);
+      const es = [g.node(EAST, 57.5), g.node(EAST, 51.5), g.node(230, 51.5, true)];
+      g.chain(es);
+      g.link(ws[1], es[0], south);
+      return -1;
+    }
     // west pavement: from beyond the north edge down past the staff park's path to the street corner, and on south
     // of the street past the bottom edge; people cross the road at the zebras
     const w = [g.node(WEST, -120, true), g.node(WEST, -47), g.node(WEST, 18), g.node(WEST, 34.5), g.node(WEST, 40.5)];
     g.chain(w);
-    g.link(ends.park, w[2]);
+    if (ends.park !== undefined) g.link(ends.park, w[2]);
     g.link(ends.north, w[4]);
     const ws = [g.node(WEST, 51.5), g.node(WEST, 57.5), g.node(WEST, 175, true)];
     g.chain(ws);
@@ -193,5 +214,5 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     return w[1];
   };
 
-  return { acts: [hub], spawn, road, ground, marks, litFaces, walks };
+  return { acts: hub ? [hub] : [], spawn, road, ground, marks, litFaces, walks };
 }

@@ -114,7 +114,7 @@ export function factory(env: Env, edge: string, yard: TruckYard, branding: Brand
   }
 }
 /** The battery yard by the docks, the pavilion, the robotaxi shelter and the home beside the loading bay. */
-export function buildings(env: Env, edge: string) {
+export function buildings(env: Env, edge: string, spaceport = false) {
   const { pal, statics: S } = env;
   // ------------------------------------------------------------------------------------------------- battery yard
   // north of the docks with a clear apron in front of every one of them, and clear of the yard lane
@@ -135,34 +135,37 @@ export function buildings(env: Env, edge: string) {
   );
 
   // ------------------------------------------------------------------------------------------------- pavilion
-  S.push(
-    new BoxItem(80, 26, 0, 97, 38, 3.6, pal.white, { edge }, (r) => {
-      windowsY(r, pal, 80, 97, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 7.8], [9.6, 16.6]] }, { top: 0.6, bot: 3.55, every: 0.9, spans: [[7.9, 9.5]], dark: true }]);
-      windowsX(r, pal, 97, 26, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 11.6]] }]);
-    }),
-  );
-  S.push(
-    new BoxItem(86, 24.5, 3.6, 97, 38, 7.4, pal.white, { edge }, (r) => {
-      onFaceY(r, 86, 97, 38, 7.4, (ctx, w) => {
-        const [c0, c1] = r.night ? pal.windowNight : pal.window;
-        const g = ctx.createLinearGradient(0, 0.4, 0, 3.6);
-        g.addColorStop(0, c0);
-        g.addColorStop(1, c1);
-        ctx.fillStyle = g;
-        ctx.fillRect(0.4, 0.4, w - 0.8, 3.2);
-        windowGlow(r, ctx, w, [{ top: 0.4, bot: 3.6, spans: [[0.4, w - 0.4]] }]);
-        // vertical fins
-        for (let u = 0.6; u < w - 0.4; u += 0.42) {
-          ctx.fillStyle = pal.white.left;
-          ctx.fillRect(u, 0.3, 0.16, 3.4);
-          ctx.fillStyle = pal.white.right;
-          ctx.fillRect(u + 0.16, 0.3, 0.05, 3.4);
-        }
-      });
-    }),
-  );
-  S.push(new BoxItem(79.4, 25.4, 3.6, 86, 38.7, 3.95, pal.white, { edge }));
-  S.push(new BoxItem(79.55, 38.3, 0, 79.8, 38.55, 3.6, pal.white));
+  // (not with the launch site, which has its land)
+  if (!spaceport) {
+    S.push(
+      new BoxItem(80, 26, 0, 97, 38, 3.6, pal.white, { edge }, (r) => {
+        windowsY(r, pal, 80, 97, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 7.8], [9.6, 16.6]] }, { top: 0.6, bot: 3.55, every: 0.9, spans: [[7.9, 9.5]], dark: true }]);
+        windowsX(r, pal, 97, 26, 38, 3.6, [{ top: 0.4, bot: 3.45, every: 1.5, spans: [[0.4, 11.6]] }]);
+      }),
+    );
+    S.push(
+      new BoxItem(86, 24.5, 3.6, 97, 38, 7.4, pal.white, { edge }, (r) => {
+        onFaceY(r, 86, 97, 38, 7.4, (ctx, w) => {
+          const [c0, c1] = r.night ? pal.windowNight : pal.window;
+          const g = ctx.createLinearGradient(0, 0.4, 0, 3.6);
+          g.addColorStop(0, c0);
+          g.addColorStop(1, c1);
+          ctx.fillStyle = g;
+          ctx.fillRect(0.4, 0.4, w - 0.8, 3.2);
+          windowGlow(r, ctx, w, [{ top: 0.4, bot: 3.6, spans: [[0.4, w - 0.4]] }]);
+          // vertical fins
+          for (let u = 0.6; u < w - 0.4; u += 0.42) {
+            ctx.fillStyle = pal.white.left;
+            ctx.fillRect(u, 0.3, 0.16, 3.4);
+            ctx.fillStyle = pal.white.right;
+            ctx.fillRect(u + 0.16, 0.3, 0.05, 3.4);
+          }
+        });
+      }),
+    );
+    S.push(new BoxItem(79.4, 25.4, 3.6, 86, 38.7, 3.95, pal.white, { edge }));
+    S.push(new BoxItem(79.55, 38.3, 0, 79.8, 38.55, 3.6, pal.white));
+  }
 
   // ------------------------------------------------------------------------------------------------- robotaxi shelter
   S.push(new BoxItem(84.2, 60.0, 0, 84.45, 66.0, 2.5, pal.white, { edge }));

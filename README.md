@@ -106,6 +106,15 @@ any other React setup.
   platform with a robot doing its rounds, a carrier depot behind it, a charging hub that cars turn into off the avenue, and past
   the staff park a second road with a junction of its own, an office and another charging hub; along the top, a belt
   of trees with a path.
+- **A launch site, if you ask for one** (`isSpaceport`): east of the avenue, the staff park, the stunt pad, the
+  carrier depot, the second compute hall, the pavilion and the charging hub give way, and the east road stops at the
+  street, for two launch pads and two landing zones for half-scale Falcon 9s, with a flown booster on show by the
+  avenue, propellant spheres and a tracking dish. Every 20 seconds a
+  rocket lifts off in a cloud out of its flame trench and climbs out of sight on a trail of smoke, and halfway between
+  launches a sooty booster drops in with its grid fins out, lights an engine to brake, swings its four legs down and
+  lands in a ring of dust. Strongbacks on rails do the rest: one rolls each rocket out of its long solar-roofed hangar
+  and swings it up onto the mount, and one comes up to each landed booster, holds it while its legs fold, lays it down
+  and takes it in. Staff watch from the lawn along the street.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter
   when a car brakes or waits.
@@ -153,6 +162,7 @@ it a height, or put it in a sized box, and it fills that instead:
 | `maxFps` | `30` | Cap on frames drawn per second, to save CPU, GPU and battery. `0` draws on every screen refresh (60, 120 or 144 Hz) |
 | `isReducedMotionIgnored` | `false` | Keep moving even when the visitor has asked for reduced motion (by default the scene then holds still) |
 | `isBranded` | `false` | Letter the factory's front over its main entrance, as at Giga Berlin. Off by default: the scene otherwise shows no text or brand marks |
+| `isSpaceport` | `false` | Turn the east side into a rocket launch site (see *What's in the scene*). Switching it rebuilds the scene |
 | `label` | none | Accessible description. Without it the scene is treated as decorative (`aria-hidden`) |
 | `className`, `style` | none | Applied to the wrapper `div` |
 

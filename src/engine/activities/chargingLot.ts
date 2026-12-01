@@ -52,8 +52,9 @@ export class ChargingLot implements Activity {
   /** Back straight out of stall i, swing round to face the exit, cross the lot and join the factory road. */
   private leave(i: number, sx: number): Leg[] {
     // a wide swing keeps the nose on the lot rather than over the factory-road pavement; the end stall swings back
-    // less, so its tail stays off the avenue pavement
-    const ex = Math.min(sx + 3, 63.2);
+    // less, so its tail stays off the avenue pavement (at 63.2 it came within a few centimetres of a walker on its
+    // outer edge, 65.75)
+    const ex = Math.min(sx + 3, 62.7);
     return [
       { path: P([[sx, 64.2], [sx, 60.3], [ex, 60.3]], [ex - sx]), rev: true, vmax: 1.5, ghost: true },
       // waits for the pavement and a gap on the road before crossing; the lot stays ours until we are out on the

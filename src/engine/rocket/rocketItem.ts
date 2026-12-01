@@ -5,8 +5,8 @@
 import type { R } from '../draw';
 import { drawMesh, type MatSlot, type Mesh } from '../mesh';
 import type { Palette } from '../palette';
-import { FALCON } from './falconMesh';
-import { DIRS, finMesh, legMesh } from './legsFins';
+import { BOOSTER_H, FAIRING_R, FALCON, R as BODY_R, STACK_H } from './falconMesh';
+import { FIN_DIRS, finMesh, LEG_DIRS, legMesh, SPAN } from './legsFins';
 
 export interface FalconPose {
   /** the base of the engine skirt, in the world */
@@ -24,11 +24,6 @@ export interface FalconPose {
   variant: 'stack' | 'booster';
   /** a returned booster, its skin streaked with soot */
   sooty: boolean;
-}
-
-/** A pose standing upright at a point, legs and fins stowed. */
-export function standing(x: number, y: number, z: number, variant: FalconPose['variant']): FalconPose {
-  return { x, y, z, hx: 1, hy: 0, tip: 0, legs: 0, fins: 0, variant, sooty: variant === 'booster' };
 }
 
 const MATS: MatSlot[] = [];
@@ -58,12 +53,64 @@ export function drawFalcon(r: R, pal: Palette, p: FalconPose) {
   const m = mats(pal, p.sooty);
   FAR.length = 0;
   NEAR.length = 0;
-  for (let k = 0; k < DIRS.length; k++) {
-    const near = facesCamera(p, DIRS[k][0], DIRS[k][1]) ? NEAR : FAR;
-    near.push(legMesh(k, p.legs), finMesh(k, p.fins));
+  for (let k = 0; k < 4; k++) {
+    (facesCamera(p, LEG_DIRS[k][0], LEG_DIRS[k][1]) ? NEAR : FAR).push(legMesh(k, p.legs));
+    (facesCamera(p, FIN_DIRS[k][0], FIN_DIRS[k][1]) ? NEAR : FAR).push(finMesh(k, p.fins));
   }
   const roll = p.tip === 0 ? undefined : p.tip;
   for (const f of FAR) drawMesh(r, f, p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
   drawMesh(r, FALCON[p.variant], p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
   for (const f of NEAR) drawMesh(r, f, p.x, p.y, p.z, p.hx, p.hy, m, roll, 0);
+}
+
+export interface Box {
+  x0: number;
+  y0: number;
+  z0: number;
+  x1: number;
+  y1: number;
+  z1: number;
+}
+
+/**
+ * Grow `b` to hold the rocket in its pose (its body, and its legs as far as they are out). The rocket's frame is
+ * assumed to face along x (hx 1), so it tips over towards −y, which is how every rocket on the launch site moves.
+ */
+export function growBox(b: Box, p: FalconPose) {
+  const h = p.variant === 'stack' ? STACK_H : BOOSTER_H;
+  const r = Math.max(p.variant === 'stack' ? FAIRING_R : BODY_R + 0.9, BODY_R + (SPAN - BODY_R) * p.legs);
+  const c = Math.cos(p.tip), s = Math.sin(p.tip);
+  // the axis from the base (with the bells below it) to the top, tipped over towards −y
+  for (const z of [-0.7, h]) {
+    const y = p.y - z * s, zz = p.z + z * c;
+    b.x0 = Math.min(b.x0, p.x - r);
+    b.x1 = Math.max(b.x1, p.x + r);
+    b.y0 = Math.min(b.y0, y - r);
+    b.y1 = Math.max(b.y1, y + r);
+    // deployed legs reach down to the ground below the base
+    b.z0 = Math.min(b.z0, zz - r * s - (p.legs > 0 ? 1.2 * c : 0));
+    b.z1 = Math.max(b.z1, zz + r * s);
+  }
+  return b;
+}
+
+/** An empty box to grow. */
+export const emptyBox = (): Box => ({ x0: Infinity, y0: Infinity, z0: Infinity, x1: -Infinity, y1: -Infinity, z1: -Infinity });
+
+/**
+ * Where the rocket's base goes when it turns about a hinge: the strongback's, at (hx, hy, hz) in the world, which in
+ * the rocket's frame sits `back` metres behind its axis (on −w, i.e. towards −y) and `up` metres above its base.
+ * Standing (tip 0) the base is at (hx, hy + back, hz − up); lying (tip π/2) it lies along −y, `back` metres up.
+ */
+export function aboutHinge(p: FalconPose, hx: number, hy: number, hz: number, back: number, up: number, tip: number) {
+  const c = Math.cos(tip), s = Math.sin(tip);
+  // the base relative to the hinge, in (w, z), turned by the tip
+  const w = back * c + up * s, z = back * s - up * c;
+  p.x = hx;
+  p.y = hy + w;
+  p.z = hz + z;
+  p.hx = 1;
+  p.hy = 0;
+  p.tip = tip;
+  return p;
 }

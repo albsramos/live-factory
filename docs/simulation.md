@@ -105,6 +105,19 @@
   Otherwise it flies on off the edge. Northbound, it sets down before the charging hub's driveway (y 16): a car
   turning in there or pulling out isn't in the landing check's forecast, and once came down on one. The checks ignore a vehicle that is above another or above people.
 
+- The launch site (`spaceport`, `world/launchSite.ts`): nothing on it is traffic. `activities/launchTimeline.ts`
+  is its clock, pure functions of the time into each pad's and zone's 40-second cycle (the two pads half a cycle
+  apart, the zones 7 s behind them: a launch every 20 s and a landing every 20 s between them), with its own tests;
+  `launches.ts` runs it and `launchUnits.ts` draws each pad's or zone's transporter, mount, strongback and rocket as
+  one item. Rockets leave above the top of the world box (screen Y below −45, flame and all) and boosters drop in from
+  above it, engines off; a rocket goes onto a strongback, or comes off one, only inside a hangar whose door is shut.
+  `check:sim` doesn't watch scripted items, so `launchTimeline.test.ts` checks those rules. With the option on, the
+  depot's crossing of the avenue's east pavement, the staff park's paths and the pavilion's door are gone from the
+  walkway graph (the pavement runs straight from the avenue's north end to the hub's old driveway), and the east road
+  stops at the street: a T junction, its through traffic only the routes between the street and the road south of
+  it (`spawner` with fewer cars), and the street's north pavement running straight on east. Staff on the lawn and
+  round the booster on show keep the classic banner about as busy (68 people on average, against 65 without).
+
 ## People
 
 - People walk the walkway graph (`WalkGraph` in `people/crowd.ts`). An edge linked with a zone is a crossing: a person
@@ -124,7 +137,7 @@
 
 ## Checking a change
 
-`npm run check:sim` (default 20 simulated minutes; pass a number for more). It must report 0 vehicles touching
+`npm run check:sim` (default 20 simulated minutes; pass a number for more, and `--spaceport` for the launch site). It must report 0 vehicles touching
 people, 0 collisions and 0 pop-ins (anything appearing or vanishing inside the world box), traffic standing still
 around 15–20 % (counted inside the world box), and truck runs at their usual rate. It also prints how many vehicles
 and people the classic banner shows on average (about 17 and 68): the routes run far past every view, so when they

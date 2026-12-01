@@ -39,6 +39,13 @@ export interface LivingCityProps {
    * no text or brand marks.
    */
   isBranded?: boolean;
+  /**
+   * Turn the east side into a rocket launch site: east of the avenue, the parks, the stunt pad, the carrier depot, the
+   * second compute hall, the pavilion and the charging hub give way (and the east road stops at the street) to two
+   * launch pads and two landing zones, where a Falcon 9 lifts off every 20 seconds and a booster comes back down to
+   * land between them. Off by default; switching it rebuilds the scene.
+   */
+  isSpaceport?: boolean;
   /** Accessible description; the scene is decorative when omitted. */
   label?: string;
   /** Added to the wrapper `div`; its rules win over the component's own defaults. */
@@ -66,6 +73,7 @@ export function LivingCity({
   maxFps = DEFAULTS.maxFps,
   isReducedMotionIgnored = false,
   isBranded = false,
+  isSpaceport = false,
   label,
   className,
   style,
@@ -75,8 +83,8 @@ export function LivingCity({
   // runs in the commit phase whenever an option changes (see CityController)
   const attach = useCallback(
     (el: HTMLDivElement | null) =>
-      city.attach(el, { theme, speed, density, seed, fit, focusX, focusY, zoom, maxDpr, maxFps, isPaused, isReducedMotionIgnored, isBranded }),
-    [city, theme, speed, density, seed, fit, focusX, focusY, zoom, maxDpr, maxFps, isPaused, isReducedMotionIgnored, isBranded],
+      city.attach(el, { theme, speed, density, seed, fit, focusX, focusY, zoom, maxDpr, maxFps, isPaused, isReducedMotionIgnored, isBranded, isSpaceport }),
+    [city, theme, speed, density, seed, fit, focusX, focusY, zoom, maxDpr, maxFps, isPaused, isReducedMotionIgnored, isBranded, isSpaceport],
   );
 
   return (

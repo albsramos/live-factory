@@ -23,6 +23,8 @@ export interface SceneOptions {
   zoom: number;
   /** the opt-in lettering on the factory's front (the scene otherwise shows no text or brand marks) */
   branded: boolean;
+  /** a rocket launch site in place of the east side's park, depot, stunt pad and compute hall (the world rebuilds) */
+  spaceport: boolean;
 }
 
 export const DEFAULTS: SceneOptions = {
@@ -38,6 +40,7 @@ export const DEFAULTS: SceneOptions = {
   paused: false,
   zoom: 1,
   branded: false,
+  spaceport: false,
 };
 
 /** The composed view in design units; the scene was laid out to fill it. */

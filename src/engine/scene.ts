@@ -60,7 +60,7 @@ export class Scene {
     this.sync();
   };
 
-  /** Update options; rebuilds the world only when the seed or density change. A new theme recolours it as it stands. */
+  /** Update options; rebuilds the world only when the seed, density or spaceport change. A new theme recolours it as it stands. */
   set(opts: Partial<SceneOptions>) {
     const prev = this.opts;
     this.opts = { ...prev, ...opts };
@@ -85,14 +85,14 @@ export class Scene {
       this.branding.isOn = o.branded;
       this.baked = new WeakMap();
     }
-    if (o.seed !== prev.seed || o.density !== prev.density) this.rebuild();
+    if (o.seed !== prev.seed || o.density !== prev.density || o.spaceport !== prev.spaceport) this.rebuild();
     if (o.fit !== prev.fit || o.focusX !== prev.focusX || o.focusY !== prev.focusY || o.maxDpr !== prev.maxDpr || o.zoom !== prev.zoom) this.layout();
     this.sync();
   }
 
   private rebuild() {
     this.sprites.reset(this.pal, this.scale);
-    this.world = buildWorld(this.pal, this.sprites, { seed: this.opts.seed, density: this.opts.density, branding: this.branding });
+    this.world = buildWorld(this.pal, this.sprites, { seed: this.opts.seed, density: this.opts.density, branding: this.branding, spaceport: this.opts.spaceport });
     this.t = 0;
     // run the world for a while so the first frame is already busy
     for (let i = 0; i < 40 * 20; i++) this.step(1 / 20);

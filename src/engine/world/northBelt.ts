@@ -24,7 +24,7 @@ export interface NorthBelt {
   ground(ctx: Ctx): void;
   /**
    * The path: `west` and `east` are the avenue's pavement nodes at y −47, `eastRoad` the east road's. Returns the
-   * node at x 137.5 where the staff park's path comes up from the south.
+   * node at x 137.5 where the staff park's path comes up from the south (−1 with the launch site, which has no path).
    */
   walks(g: WalkGraph, ends: { west: number; eastRoad: number }, roads: [Zone, Zone]): number;
 }
@@ -37,7 +37,8 @@ function nearDepotLane(x: number, y: number) {
 }
 const KINDS = ['tree', 'tree2', 'poplar', 'small'] as const;
 
-export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthBelt {
+/** With `spaceport` the belt stops at the avenue: the launch site (launchSite.ts) has the land east of it. */
+export function buildNorthBelt(env: Env, sprites: Sprites, edge: string, spaceport = false): NorthBelt {
   const { pal, statics: S, rng } = env;
 
   // rows of trees either side of the path, jittered so they read as planted but not ruled; only where a view can
@@ -53,6 +54,7 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthB
     const kind = KINDS[Math.floor(rng() * KINDS.length)];
     const s = rr(rng, 0.8, 1.05);
     if (x + y < -18) continue;
+    if (spaceport && x > 70) continue;
     // keep the south row clear of the yard's fence line and the Megapacks' pad
     if (y > -44.5 && x > 77 && x < 103) continue;
     // and clear of the staff park's path, which comes up from the south at x 137.5, and of the lake (lake.ts)
@@ -70,7 +72,7 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthB
   }
 
   // benches on the path's north side, with staff sitting on them facing south
-  for (const x0 of [48, 108, 124]) {
+  for (const x0 of spaceport ? [48] : [48, 108, 124]) {
     S.push(new BoxItem(x0, BELT_Y - 2.6, 0, x0 + 1.8, BELT_Y - 2.1, 0.45, pal.white, { edge }));
     for (const dx of [0.5, 1.3]) {
       if (x0 === 124 && dx > 1) continue;
@@ -88,7 +90,7 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthB
     ctx.lineJoin = 'round';
     ctx.beginPath();
     groundRect(ctx, 28, -76, 64.6, -41);
-    groundPoly(ctx, [79.6, -76, 139.6, -76, 139.6, -22, 102.9, -22, 102.9, -44.2, 79.6, -44.2]);
+    if (!spaceport) groundPoly(ctx, [79.6, -76, 139.6, -76, 139.6, -22, 102.9, -22, 102.9, -44.2, 79.6, -44.2]);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = pal.plaza;
@@ -96,7 +98,7 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthB
     ctx.lineCap = 'round';
     ctx.beginPath();
     lineW(ctx, -40, BELT_Y, 0, 66.5, BELT_Y, 0);
-    lineW(ctx, 77.5, BELT_Y, 0, 140.5, BELT_Y, 0);
+    if (!spaceport) lineW(ctx, 77.5, BELT_Y, 0, 140.5, BELT_Y, 0);
     ctx.stroke();
     ctx.lineCap = 'butt';
   };
@@ -110,6 +112,7 @@ export function buildNorthBelt(env: Env, sprites: Sprites, edge: string): NorthB
     g.link(east[0], east[1]);
     g.link(east[1], west, roadZones[1]);
     g.link(west, g.node(-40, BELT_Y, true));
+    if (spaceport) return -1;
     const park = g.node(137.5, BELT_Y);
     g.chain([g.node(86, BELT_Y), g.node(96, BELT_Y), g.node(106, BELT_Y), g.node(116, BELT_Y), g.node(126, BELT_Y), park, ends.eastRoad]);
     return park;
