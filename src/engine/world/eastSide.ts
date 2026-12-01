@@ -66,8 +66,9 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     { pts: [[50, 200], [50, 48], [SB, 48], [SB, 175]], r: [6, 2], w: 0.3 },
     { pts: [[50, 200], [50, 48], [NB, 48], [NB, -120]], r: [6, 6], w: 0.3 },
   ];
-  // (without the road north of the street, only the routes that keep to the street and the road south of it)
-  const routes = spaceport ? all.filter((r) => r.pts.every(([, y]) => y > 0)) : all;
+  // (without the road north of the street or the street east of it, only the routes between the street and the road
+  // south of it)
+  const routes = spaceport ? all.filter((r) => r.pts.every(([x, y]) => y > 0 && x < 200)) : all;
   const spawn = spawner(env, env.rng, routes, Math.round((spaceport ? 4 : 7) * density));
 
   // the office: two storeys of ribbon windows, solar rows on the roof
@@ -156,7 +157,7 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
     if (!spaceport) lineW(ctx, 142.3, 41.2, 0, 145.8, 41.2, 0);
     lineW(ctx, 146.2, 50.8, 0, 149.7, 50.8, 0);
     lineW(ctx, 141.4, 46.2, 0, 141.4, 49.7, 0);
-    lineW(ctx, 150.6, 42.3, 0, 150.6, 45.8, 0);
+    if (!spaceport) lineW(ctx, 150.6, 42.3, 0, 150.6, 45.8, 0);
     ctx.stroke();
     // zebras, and the hub's stall lines
     ctx.fillStyle = pal.roadLine;
@@ -179,13 +180,11 @@ export function buildEastSide(env: Env, sprites: Sprites, edge: string, density:
 
   const walks = (g: WalkGraph, ends: { north: number; south: number; park?: number }) => {
     if (spaceport) {
-      // no road north of the street, and nobody on its north pavement: too near the launch pads
+      // no road north of the street, nobody on its north pavement (too near the launch pads), and the sea past the
+      // road's east side: only its west pavement
       const ws = [g.node(WEST, 51.5), g.node(WEST, 57.5), g.node(WEST, 175, true)];
       g.chain(ws);
       g.link(ends.south, ws[0]);
-      const es = [g.node(EAST, 57.5), g.node(EAST, 51.5), g.node(230, 51.5, true)];
-      g.chain(es);
-      g.link(ws[1], es[0], south);
       return -1;
     }
     // west pavement: from beyond the north edge down past the staff park's path to the street corner, and on south

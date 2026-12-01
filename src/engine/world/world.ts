@@ -189,7 +189,7 @@ export function buildWorld(pal: Palette, sprites: Sprites, opts: WorldOptions): 
   for (let i = 0; i < crowd.targetRobots; i++) crowd.wanderer('robot');
   // however long the page stays open, the crowd never grows past half again its size
   crowd.cap = Math.round(crowd.walkers.length * 1.5);
-  const spawnCars = carSpawner(env, density);
+  const spawnCars = carSpawner(env, density, spaceport);
   // (in this order: each paints over the ones before)
   const more = [belt.ground, (ctx: Ctx) => carriers.ground(ctx)];
   if (depot && park && lake) more.push((ctx) => depot.ground(ctx), park.ground, lake.ground);
