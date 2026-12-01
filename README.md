@@ -115,7 +115,9 @@ any other React setup.
   a long white ribbed hall with a glass ribbon along its top and a tall high bay behind; behind its shut door it gets
   a new second stage and fairing, and the whole rocket rolls back out and is swung upright for the next launch.
   A ring road and fence loop round the pads, and four lattice lightning towers stand over them, their red beacons
-  blinking at night. Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in and runs up the sand.
+  blinking at night. Round it lies a coast: sand and low scrub, and past the third pad a beach where surf rolls in
+  and runs up the sand. At the edges of wide views, a test track where cars lap in the west field, and a Loop tunnel
+  that the staff car park's cars dive into and come up out of.
   Optimus robots tend the water tower and the factory front, well away from the pads, and no one walks near them.
 - **Day and night**: by day the glazing is a faded blue-grey glass; at night it glows warm and lights the ground in
   front of the buildings, headlights throw beams along the road ahead of each car, and tail lights glow red, brighter

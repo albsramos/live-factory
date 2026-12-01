@@ -44,19 +44,22 @@ export class Traffic {
     for (let i = this.vehicles.length - 1; i >= 0; i--) if (this.vehicles[i].dead) this.vehicles.splice(i, 1);
   }
 
+  /** vehicles not to draw (out of sight in the launch site's Loop tunnel); they drive on as ever */
+  hidden?: (v: Vehicle) => boolean;
+
   items(out: Item[]) {
-    for (const v of this.vehicles) for (const it of v.items) {
+    for (const v of this.vehicles) if (!this.hidden?.(v)) for (const it of v.items) {
       (it as VehicleItem).bounds();
       out.push(it);
     }
   }
 
   shadows(ctx: Ctx) {
-    for (const v of this.vehicles) v.shadow(ctx);
+    for (const v of this.vehicles) if (!this.hidden?.(v)) v.shadow(ctx);
   }
 
   /** Headlight beams and tail glow on the road (night only), drawn before the vehicles themselves. */
   lights(ctx: Ctx) {
-    drawRoadLight(ctx, this.vehicles.filter((v) => v.isLit && v.z < 0.3), this.vehicles);
+    drawRoadLight(ctx, this.vehicles.filter((v) => v.isLit && v.z < 0.3 && !this.hidden?.(v)), this.vehicles);
   }
 }
