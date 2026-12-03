@@ -19,6 +19,8 @@ class Puff implements Item {
   z1 = 0;
   age = 0;
   rad = 0;
+  /** how thick it is at its thickest, 0…1 */
+  opacity = 0.9;
   constructor(
     public x: number, public y: number, public z: number,
     readonly r0: number, readonly r1: number, readonly life: number,
@@ -39,7 +41,7 @@ class Puff implements Item {
 
   draw(r: R) {
     const k = this.age / this.life;
-    const a = Math.min(1, this.age * 10) * (1 - k) ** 1.4 * 0.9;
+    const a = Math.min(1, this.age * 10) * (1 - k) ** 1.4 * this.opacity;
     if (a <= 0.01) return;
     const ctx = r.ctx;
     const rad = this.rad;
@@ -58,13 +60,16 @@ class Puff implements Item {
   }
 }
 
-/** The smoke in the air: puffs drift, slow down, grow and fade. */
+/** The smoke in the air: puffs drift, slow down, grow and fade. `opacity`: how thick each puff is at its thickest. */
 export class Puffs {
   private readonly list: Puff[] = [];
-  constructor(private readonly pal: Palette) {}
+  constructor(private readonly pal: Palette, private readonly opacity = 0.9) {}
 
   readonly emit: Emit = (x, y, z, r0, r1, life, vx, vy, vz) => {
-    if (this.list.length < MAX_PUFFS) this.list.push(new Puff(x, y, z, r0, r1, life, vx, vy, vz, this.pal));
+    if (this.list.length >= MAX_PUFFS) return;
+    const p = new Puff(x, y, z, r0, r1, life, vx, vy, vz, this.pal);
+    p.opacity = this.opacity;
+    this.list.push(p);
   };
 
   update(dt: number) {

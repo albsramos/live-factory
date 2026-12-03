@@ -18,12 +18,16 @@ import type { FalconPose } from '../rocket/rocketItem';
 import { ARMS, HINGE_Z } from '../rocket/strongback';
 import type { Activity, Env } from './activity';
 import { cycle, flightZ, PAD_AT, PADS, padState, TOUCHDOWN } from './launchTimeline';
-import { Flight, Unit } from './launchUnits';
+import { flame, Flight, Unit } from './launchUnits';
 
 /** a rocket is gone once its base is this far above the top of the world box (screen Y −5), flame and all */
 const GONE_Y = -45;
 /** how far from a pad's centre its flame trench comes out, towards +x */
 export const TRENCH = 8.2;
+/** how thick the launch site's smoke is at its thickest: thin enough that it doesn't take the eye off the rockets */
+const SMOKE = 0.5;
+/** the nine engines' flame at full thrust, in metres (launchUnits.ts `flame`): a climbing rocket's trail starts below it */
+const FLAME = 16.4;
 
 export class Launches implements Activity {
   t = 0;
@@ -38,7 +42,7 @@ export class Launches implements Activity {
     const up = HINGE_Z - STANCE;
     const arm = ARMS.stack(up);
     this.pads = PADS.map((p, i) => new Unit(pal, p.x, p.y, parkY, factory, i, arm, up));
-    this.smoke = PADS.map(() => new Puffs(pal));
+    this.smoke = PADS.map(() => new Puffs(pal, SMOKE));
   }
 
   /** How many puffs channel `k` should emit this step, at `rate` a second. */
@@ -67,17 +71,17 @@ export class Launches implements Activity {
         const f = gone ? null : (this.flights[i] ??= new Flight(this.env.pal, x, y));
         f?.place(z);
         this.flights[i] = f;
-        // the trail of smoke it leaves as it climbs
-        if (!gone) for (let n = this.count(ch, 20, dt); n > 0; n--) puff(x + rr(rng, -0.4, 0.4), y + rr(rng, -0.4, 0.4), z - rr(rng, 0.6, 7), 1, rr(rng, 2.2, 3.4), rr(rng, 3, 4.6), rr(rng, -0.5, 0.5), rr(rng, -0.5, 0.5), rr(rng, -1.2, 0.3));
+        // the trail of smoke it leaves as it climbs, from the tip of its flame down, so the fire stays clear of it
+        if (!gone && z > FLAME) for (let n = this.count(ch, 12, dt); n > 0; n--) puff(x + rr(rng, -0.4, 0.4), y + rr(rng, -0.4, 0.4), z - FLAME - rr(rng, 0, 4), 0.8, rr(rng, 1.8, 2.8), rr(rng, 2.6, 4), rr(rng, -0.5, 0.5), rr(rng, -0.5, 0.5), rr(rng, -1.2, 0.3));
       } else this.flights[i] = null;
       // the cloud out of the trench and round the pad, from ignition until the rocket is well clear
       const igniting = s.rocket === 'stack' && s.thrust > 0;
       if (igniting || (z >= 0 && z < 40)) {
         const k = z < 0 ? s.thrust : 1 - z / 40;
-        for (let n = this.count(ch + 1, 34 * k, dt); n > 0; n--) {
-          puff(x + TRENCH, y + rr(rng, -1, 1), 0.7, 1.1, rr(rng, 3, 5.5), rr(rng, 4, 7), rr(rng, 5, 10), rr(rng, -3.5, 3.5), rr(rng, 0.4, 2));
+        for (let n = this.count(ch + 1, 20 * k, dt); n > 0; n--) {
+          puff(x + TRENCH, y + rr(rng, -1, 1), 0.7, 1, rr(rng, 2.6, 4.6), rr(rng, 3.5, 6), rr(rng, 5, 10), rr(rng, -3.5, 3.5), rr(rng, 0.4, 2));
         }
-        for (let n = this.count(ch + 2, 14 * k, dt); n > 0; n--) {
+        for (let n = this.count(ch + 2, 8 * k, dt); n > 0; n--) {
           const a = rr(rng, 0, Math.PI * 2);
           puff(x + Math.cos(a) * 2, y + Math.sin(a) * 2, 0.8, 0.9, rr(rng, 2.4, 4), rr(rng, 3, 5), Math.cos(a) * rr(rng, 2, 5), Math.sin(a) * rr(rng, 2, 5), rr(rng, 0.3, 1.4));
         }
@@ -89,7 +93,7 @@ export class Launches implements Activity {
       // dust blown off the pad by the landing burn, and a ring of it at touchdown
       const landing = s.rocket === 'booster' && s.thrust > 0;
       const low = landing ? Math.max(0, 1 - s.z / 14) : u >= TOUCHDOWN && u < TOUCHDOWN + 0.15 ? 2.5 : 0;
-      for (let n = this.count(ch + 4, 40 * low, dt); n > 0; n--) {
+      for (let n = this.count(ch + 4, 28 * low, dt); n > 0; n--) {
         const a = rr(rng, 0, Math.PI * 2), v = rr(rng, 4, 8);
         puff(x + Math.cos(a) * 1.2, y + Math.sin(a) * 1.2, 0.3, 0.6, rr(rng, 1.8, 3), rr(rng, 1.8, 2.8), Math.cos(a) * v, Math.sin(a) * v, rr(rng, 0.1, 0.8));
       }
@@ -106,7 +110,8 @@ export class Launches implements Activity {
 
   /**
    * The smoke, drawn over everything else once the scene's items are drawn (in the depth sort, puffs drifting past a
-   * lightning tower's tall box swapped in front of and behind it from frame to frame), back to front among itself.
+   * lightning tower's tall box swapped in front of and behind it from frame to frame), back to front among itself;
+   * then the flames' hot cores over it.
    */
   over(r: R) {
     const all = this.puffs;
@@ -114,6 +119,12 @@ export class Launches implements Activity {
     for (const p of this.smoke) p.items(all);
     all.sort((a, b) => a.x0 + a.y0 + a.z0 - (b.x0 + b.y0 + b.z0));
     for (const p of all) p.draw(r);
+    // then the engines' fire again, its core over the smoke
+    this.pads.forEach((u, i) => {
+      const f = this.flights[i], s = u.s;
+      if (f) flame(r, f.rocket, 1, 0, true, true);
+      else if (s && s.thrust > 0 && s.rocket !== 'none' && !u.hidden) flame(r, u.rocket, s.thrust, 0, s.rocket === 'stack', true);
+    });
   }
 
   shadows(ctx: Ctx) {

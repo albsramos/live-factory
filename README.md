@@ -115,8 +115,8 @@ any other React setup.
   of trees with a path.
 - **A launch site, if you ask for one** (`isSpaceport`): east of the avenue, the staff park, the stunt pad, the
   carrier depot, the second compute hall and the charging hub give way, the pavilion moves onto the test track's
-  infield in place of its garage, and the east road stops at the street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off in a
-  cloud out of its flame trench and climbs out of sight on a trail of smoke, and about 24 seconds later a sooty
+  infield in place of its garage, and the east road stops at the street, for three pads in a row where half-scale Falcon 9s launch and land. Every 20 seconds a rocket lifts off on a
+  blue-white flame, in a thin cloud out of its flame trench, and climbs out of sight on a trail of smoke, and about 24 seconds later a sooty
   booster drops back onto the same pad with its grid fins out, brakes on one engine, swings its four legs down and
   lands in a ring of dust. A strongback on rails lays it down and rolls it up a glass tunnel into the rocket factory,
   a long white ribbed hall with a glass ribbon along its top and a tall high bay behind; behind its shut door it gets
@@ -236,7 +236,7 @@ It needs an internet connection, and always shows the latest version of the site
 - **From GitHub** (the quick start): `npm install github:albsramos/live-factory`. npm clones the repository and builds
   `dist/` on install (the `prepare` script). pnpm and Yarn take the same `github:` spec; pnpm may ask you to approve
   that build step. Add `#<tag or commit>` to pin a version.
-- **As a tarball:** `npm run build && npm pack`, then `npm install live-factory-0.3.0.tgz` in your app.
+- **As a tarball:** `npm run build && npm pack`, then `npm install live-factory-0.3.1.tgz` in your app.
 - **Copy the source into your app or component library** (no npm): copy `src/` in and import from its `index.ts`.
   It is plain TypeScript and React with no other imports, and its styles are a CSS module beside the component.
   [docs/embed.md](docs/embed.md) has the steps (which tests to leave out, the CSS-module type declaration,

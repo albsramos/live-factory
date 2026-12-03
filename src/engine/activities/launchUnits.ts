@@ -9,7 +9,7 @@ import type { Mesh } from '../mesh';
 import type { Palette } from '../palette';
 import type { Item } from '../sort';
 import { clipToDoor, type Hangar } from '../rocket/hangar';
-import { drawFlame } from '../rocket/plume';
+import { drawFlame, flameOver } from '../rocket/plume';
 import { aboutHinge, type Box, drawFalcon, emptyBox, type FalconPose, growBox } from '../rocket/rocketItem';
 import { BACK, drawArm, drawTransporter, HINGE_Z, transporterBox } from '../rocket/strongback';
 import { MOUNT_Z, type PadState } from './launchTimeline';
@@ -128,8 +128,8 @@ export class Unit implements Item {
  * The flame under a rocket, drawn before it: all nine engines (a launch), as wide as the skirt on the screen, or the
  * centre one (a landing burn).
  */
-export function flame(r: R, p: FalconPose, thrust: number, floor: number, nine: boolean) {
-  drawFlame(r, p.x, p.y, p.z + 0.4, 0.4 + (nine ? 16 : 7) * thrust, nine ? 2.2 : 0.85, floor);
+export function flame(r: R, p: FalconPose, thrust: number, floor: number, nine: boolean, over = false) {
+  (over ? flameOver : drawFlame)(r, p.x, p.y, p.z + 0.4, 0.4 + (nine ? 16 : 7) * thrust, nine ? 2.2 : 0.85, floor);
 }
 
 /** A rocket in flight, from lift-off until it is out of sight above the top of the world. */
