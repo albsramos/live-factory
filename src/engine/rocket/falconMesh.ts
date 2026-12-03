@@ -32,11 +32,16 @@ export function ring(r: number, n = 16, cx = 0, cy = 0): number[][] {
   return out;
 }
 
-/** The nine Merlin bells under the skirt: eight round the edge and one in the middle. */
+/** The nine Merlin bells under the skirt (l, w): one in the middle, then eight round the edge. */
+export const ENGINES: readonly (readonly [number, number])[] = [
+  [0, 0],
+  ...Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * 0.6, Math.sin((i / 8) * Math.PI * 2) * 0.6] as const),
+];
+/** a bell's mouth: how far below the skirt's base it opens, and its radius */
+export const BELL = { exit: -0.62, r: 0.19 } as const;
+
 function engines(b: MeshBuilder) {
-  const at: number[][] = [[0, 0]];
-  for (let i = 0; i < 8; i++) at.push([Math.cos((i / 8) * Math.PI * 2) * 0.6, Math.sin((i / 8) * Math.PI * 2) * 0.6]);
-  for (const [cl, cw] of at) b.frustum(ring(0.19, 8, cl, cw), -0.62, ring(0.09, 8, cl, cw), 0.02, SLOT.bell, SLOT.bell, true);
+  for (const [cl, cw] of ENGINES) b.frustum(ring(BELL.r, 8, cl, cw), BELL.exit, ring(0.09, 8, cl, cw), 0.02, SLOT.bell, SLOT.bell, true);
 }
 
 /** The booster from its skirt to the top of the interstage (its top dark where the second stage has gone). */

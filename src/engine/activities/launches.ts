@@ -26,8 +26,9 @@ const GONE_Y = -45;
 export const TRENCH = 8.2;
 /** how thick the launch site's smoke is at its thickest: thin enough that it doesn't take the eye off the rockets */
 const SMOKE = 0.5;
-/** the nine engines' flame at full thrust, in metres (launchUnits.ts `flame`): a climbing rocket's trail starts below it */
-const FLAME = 16.4;
+/** how far the nine engines' flame reaches below the skirt at full thrust, in metres (launchUnits.ts `flame`): a climbing
+ * rocket's trail starts below it */
+const FLAME = 16.6;
 
 export class Launches implements Activity {
   t = 0;

@@ -125,11 +125,11 @@ export class Unit implements Item {
 }
 
 /**
- * The flame under a rocket, drawn before it: all nine engines (a launch), as wide as the skirt on the screen, or the
- * centre one (a landing burn).
+ * The flame under a rocket, drawn before it (or its core, `over` the smoke): out of all nine engines (a launch) or
+ * the centre one (a landing burn).
  */
 export function flame(r: R, p: FalconPose, thrust: number, floor: number, nine: boolean, over = false) {
-  (over ? flameOver : drawFlame)(r, p.x, p.y, p.z + 0.4, 0.4 + (nine ? 16 : 7) * thrust, nine ? 2.2 : 0.85, floor);
+  (over ? flameOver : drawFlame)(r, p.x, p.y, p.z, (nine ? 16 : 7) * thrust, nine, floor);
 }
 
 /** A rocket in flight, from lift-off until it is out of sight above the top of the world. */
